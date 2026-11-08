@@ -8,7 +8,7 @@ export default async function handler(req, res) {
   if (!checkAuth(req, res)) return;
   try {
     if (req.method === 'GET') {
-      const [cards, notes] = await redis([['HVALS', 'cards'], ['HVALS', 'notes']]);
+      const [cards, notes] = await redis([['HVALS', 'tus:cards'], ['HVALS', 'tus:notes']]);
       return res.json({
         cards: (cards || []).map((c) => JSON.parse(c)),
         notes: (notes || []).map((n) => JSON.parse(n)),
@@ -21,7 +21,7 @@ export default async function handler(req, res) {
       const now = Date.now();
       const noteId = uid();
       const note = { id: noteId, ders: b.ders || 'Diğer', konu: b.konu || '', not: b.not || '', created: now };
-      const cmds = [['HSET', 'notes', noteId, JSON.stringify(note)]];
+      const cmds = [['HSET', 'tus:notes', noteId, JSON.stringify(note)]];
       for (const s of b.sorular || []) {
         const card = {
           ...s,
@@ -35,14 +35,14 @@ export default async function handler(req, res) {
           right: 0,
           created: now,
         };
-        cmds.push(['HSET', 'cards', card.id, JSON.stringify(card)]);
+        cmds.push(['HSET', 'tus:cards', card.id, JSON.stringify(card)]);
       }
       await redis(cmds);
       return res.json({ ok: true, added: cmds.length - 1 });
     }
 
     if (b.action === 'review' || b.action === 'update') {
-      const [raw] = await redis([['HGET', 'cards', b.id]]);
+      const [raw] = await redis([['HGET', 'tus:cards', b.id]]);
       if (!raw) return res.status(404).json({ error: 'Kart yok' });
       const c = JSON.parse(raw);
       if (b.action === 'review') {
@@ -59,20 +59,20 @@ export default async function handler(req, res) {
       } else {
         Object.assign(c, b.patch || {});
       }
-      await redis([['HSET', 'cards', c.id, JSON.stringify(c)]]);
+      await redis([['HSET', 'tus:cards', c.id, JSON.stringify(c)]]);
       return res.json(c);
     }
 
     if (b.action === 'delete') {
-      await redis([['HDEL', 'cards', b.id]]);
+      await redis([['HDEL', 'tus:cards', b.id]]);
       return res.json({ ok: true });
     }
 
     if (b.action === 'deleteNote') {
-      const [cards] = await redis([['HVALS', 'cards']]);
+      const [cards] = await redis([['HVALS', 'tus:cards']]);
       const ids = (cards || []).map((x) => JSON.parse(x)).filter((x) => x.noteId === b.id).map((x) => x.id);
-      const cmds = [['HDEL', 'notes', b.id]];
-      if (ids.length) cmds.push(['HDEL', 'cards', ...ids]);
+      const cmds = [['HDEL', 'tus:notes', b.id]];
+      if (ids.length) cmds.push(['HDEL', 'tus:cards', ...ids]);
       await redis(cmds);
       return res.json({ ok: true });
     }
