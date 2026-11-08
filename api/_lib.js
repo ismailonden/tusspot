@@ -55,24 +55,28 @@ function parseJSON(text) {
 export async function extract(images, extraNote) {
   const note = extraNote ? `\n\nÖğrencinin notu: ${extraNote}` : '';
   if (process.env.GEMINI_API_KEY) {
-    const model = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
-    const r = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${process.env.GEMINI_API_KEY}`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{
-            role: 'user',
-            parts: [
-              ...images.map((i) => ({ inline_data: { mime_type: i.mime, data: i.data } })),
-              { text: PROMPT + note },
-            ],
-          }],
-          generationConfig: { responseMimeType: 'application/json', temperature: 0.2 },
-        }),
-      }
-    );
+    const models = [process.env.GEMINI_MODEL, 'gemini-3.8-flash', 'gemini-flash-latest'].filter(Boolean);
+    let r;
+    for (const model of models) {
+      r = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${process.env.GEMINI_API_KEY}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{
+              role: 'user',
+              parts: [
+                ...images.map((i) => ({ inline_data: { mime_type: i.mime, data: i.data } })),
+                { text: PROMPT + note },
+              ],
+            }],
+            generationConfig: { responseMimeType: 'application/json', temperature: 0.2 },
+          }),
+        }
+      );
+      if (r.status !== 404) break; // model kaldırılmışsa sıradakini dene
+    }
     if (!r.ok) throw new Error(`Gemini hatası: ${r.status} ${await r.text()}`);
     const j = await r.json();
     const text = j.candidates?.[0]?.content?.parts?.map((p) => p.text || '').join('') || '';
