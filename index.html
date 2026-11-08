@@ -84,6 +84,10 @@ nav.tabs button.on{color:var(--accent)}
 details summary{cursor:pointer;font-weight:600}
 .ders-row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
 .ders-row:last-child{border:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{width:auto;padding:8px 12px;font-size:14px;font-weight:500;background:#fff;color:var(--ink);border:1.5px solid var(--line);border-radius:999px}
+.chips button.on{border-color:var(--accent);background:var(--accent);color:#fff}
+.req{color:var(--bad)}
 .btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 
 /* kırpma ekranı */
@@ -155,6 +159,9 @@ details summary{cursor:pointer;font-weight:600}
       </label>
       <input id="file" type="file" accept="image/*" multiple style="display:none" onchange="pick(this.files)">
       <div class="thumbs" id="thumbs"></div>
+      <label class="lbl">Branş <span class="req">*</span></label>
+      <div class="chips" id="brans"></div>
+      <input id="brans-diger" placeholder="Branş adını yaz (ör. Radyoloji, Etik)" style="display:none;margin-top:8px" oninput="BRANS=this.value.trim();saveBrans();checkScan()">
       <label class="lbl">İsteğe bağlı not (ör. "cevap C", "sadece kırmızı kutu")</label>
       <input id="extra" placeholder="Not…" autocapitalize="off">
       <div style="margin-top:12px"><button id="btn-scan" onclick="scan()" disabled>Metni tara</button></div>
@@ -275,9 +282,33 @@ async function pick(fileList) {
   }
   renderThumbs();
 }
+// ---------- branş seçimi (zorunlu, "Diğer" serbest yazı)
+const BRANSLAR = DERSLER.filter((d) => d !== 'Diğer');
+let BRANS = '', DIGER = false;
+try { BRANS = localStorage.getItem('tus_brans') || ''; } catch {}
+DIGER = !!BRANS && !BRANSLAR.includes(BRANS);
+function saveBrans() { try { localStorage.setItem('tus_brans', BRANS); } catch {} }
+function renderBrans() {
+  $('#brans').innerHTML = BRANSLAR.map((d) => `<button class="${!DIGER && BRANS === d ? 'on' : ''}" onclick="pickBrans('${d}')">${esc(d)}</button>`).join('')
+    + `<button class="${DIGER ? 'on' : ''}" onclick="pickBrans(null)">Diğer…</button>`;
+  const inp = $('#brans-diger');
+  inp.style.display = DIGER ? '' : 'none';
+  if (DIGER && document.activeElement !== inp) inp.value = BRANS;
+  checkScan();
+}
+function pickBrans(d) {
+  if (d) { DIGER = false; BRANS = d; }
+  else { DIGER = true; BRANS = $('#brans-diger').value.trim(); setTimeout(() => $('#brans-diger').focus(), 0); }
+  saveBrans(); renderBrans();
+}
+function checkScan() {
+  const b = $('#btn-scan');
+  b.disabled = !IMGS.length || !BRANS;
+  b.textContent = !IMGS.length ? 'Metni tara' : !BRANS ? 'Önce branşı seç' : 'Metni tara';
+}
 function renderThumbs() {
   $('#thumbs').innerHTML = IMGS.map((i, k) => `<div class="thumb"><img src="data:${i.mime};base64,${i.data}"><button onclick="IMGS.splice(${k},1);renderThumbs()">✕</button></div>`).join('');
-  $('#btn-scan').disabled = !IMGS.length;
+  checkScan();
 }
 function loadImage(file) {
   return new Promise((ok, no) => {
@@ -453,10 +484,10 @@ async function scan() {
   const b = $('#btn-scan');
   busy(b, 'Metin okunuyor…');
   try {
-    const r = await api('/api/ocr', { images: IMGS, note: $('#extra').value.trim() });
+    const r = await api('/api/ocr', { images: IMGS, note: $('#extra').value.trim(), ders: BRANS });
     SCAN = {
       tur: r.tur === 'soru' ? 'soru' : 'bilgi',
-      ders: DERSLER.includes(r.ders) ? r.ders : (r.ders || 'Diğer'),
+      ders: BRANS || r.ders || 'Diğer',   // öğrencinin seçtiği branş esas
       konu: r.konu || '',
       metin: r.metin || '',
       soru: r.soru && r.soru.soru ? r.soru : { soru: '', secenekler: ['', '', '', '', ''], dogru: null },
@@ -688,6 +719,7 @@ async function delNote(id) {
   try { await api('/api/cards', { action: 'deleteNote', id }); await load(); renderLibrary(); toast('Silindi'); } catch (e) { toast(e.message); }
 }
 
+renderBrans();
 load();
 </script>
 </body>

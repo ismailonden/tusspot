@@ -5,9 +5,11 @@ export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).end();
   if (!checkAuth(req, res)) return;
   try {
-    const { images, note } = req.body || {};
+    const { images, note, ders } = req.body || {};
     if (!Array.isArray(images) || !images.length) return res.status(400).json({ error: 'Fotoğraf yok' });
-    const extra = note ? `\n\nÖğrencinin notu: ${note}` : '';
+    let extra = '';
+    if (ders) extra += `\n\nÖğrencinin seçtiği branş: ${ders}. "ders" alanına bunu yaz.`;
+    if (note) extra += `\n\nÖğrencinin notu: ${note}`;
     const out = await ai([...images.slice(0, 4).map((img) => ({ img })), { text: OCR_PROMPT + extra }]);
     res.json(out);
   } catch (e) {
