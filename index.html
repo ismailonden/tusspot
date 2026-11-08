@@ -482,7 +482,7 @@ function warp(src, quad, maxSide) {
 let SCAN = null;
 async function scan() {
   const b = $('#btn-scan');
-  busy(b, 'Metin okunuyor…');
+  busy(b, 'Metin okunuyor… (30-60 sn sürebilir)');
   try {
     const r = await api('/api/ocr', { images: IMGS, note: $('#extra').value.trim(), ders: BRANS });
     SCAN = {

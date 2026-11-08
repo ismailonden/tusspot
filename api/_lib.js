@@ -109,19 +109,36 @@ async function listModels(key) {
 export async function ai(parts) {
   if (process.env.GEMINI_API_KEY) {
     const key = process.env.GEMINI_API_KEY;
-    const body = JSON.stringify({
-      contents: [{
-        role: 'user',
-        parts: parts.map((p) => (p.img ? { inline_data: { mime_type: p.img.mime, data: p.img.data } } : { text: p.text })),
-      }],
-      generationConfig: { responseMimeType: 'application/json', temperature: 0.2 },
-    });
-    const call = (model) => fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`,
-      { method: 'POST', headers: { 'Content-Type': 'application/json' }, body }
-    );
+    const contents = [{
+      role: 'user',
+      parts: parts.map((p) => (p.img ? { inline_data: { mime_type: p.img.mime, data: p.img.data } } : { text: p.text })),
+    }];
+    let thinking = true;   // yeni modellerde "düşünme"yi kısa tut: metin okumak için gerekmiyor, yavaşlatıyor
+    const call = async (model) => {
+      const generationConfig = { responseMimeType: 'application/json', temperature: 0.2 };
+      if (thinking) generationConfig.thinkingConfig = { thinkingLevel: 'low' };
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 110000);
+      const t = Date.now();
+      try {
+        const res = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`,
+          { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ contents, generationConfig }), signal: ctrl.signal }
+        );
+        console.log(`Gemini ${model} → ${res.status} (${((Date.now() - t) / 1000).toFixed(1)} sn)`);
+        // model düşünme ayarını tanımıyorsa ayarsız tekrar dene
+        if (res.status === 400 && thinking) {
+          const txt = await res.clone().text();
+          if (/thinking/i.test(txt)) { thinking = false; return call(model); }
+        }
+        return res;
+      } catch (e) {
+        console.log(`Gemini ${model} → zaman aşımı (${((Date.now() - t) / 1000).toFixed(1)} sn)`);
+        return new Response(JSON.stringify({ error: { message: 'Yanıt çok uzun sürdü' } }), { status: 504 });
+      } finally { clearTimeout(timer); }
+    };
     const tried = [];
-    const busy = (st) => st === 503 || st === 429 || st === 500;
+    const busy = (st) => st === 503 || st === 429 || st === 500 || st === 504;
     const sleep = (ms) => new Promise((ok) => setTimeout(ok, ms));
     const t0 = Date.now();
     // Bir modeli dene; yoğunluk hatasında kısa aralıklarla tekrar dene
@@ -129,7 +146,7 @@ export async function ai(parts) {
       let res;
       for (let i = 0; i < 2; i++) {
         res = await call(m); tried.push(`${m}:${res.status}`);
-        if (!busy(res.status) || Date.now() - t0 > 35000) break;
+        if (!busy(res.status) || res.status === 504 || Date.now() - t0 > 150000) break;
         if (i < 1) await sleep(1500);
       }
       return res;
@@ -148,7 +165,7 @@ export async function ai(parts) {
         for (const x of await listModels(key)) if (!tl.includes(x)) queue.push(x);
         queue.splice(2);                                      // en fazla 2 ek model
       }
-      if (Date.now() - t0 > 45000) break;
+      if (Date.now() - t0 > 170000) break;
     }
     if (!r.ok) {
       const t = await r.text();
