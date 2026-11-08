@@ -38,19 +38,34 @@ button:disabled{opacity:.5}
 .row{display:flex;gap:8px}
 .row>*{flex:1}
 select,textarea,input{font:inherit;width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
-label.lbl{font-size:13px;color:var(--muted);display:block;margin:10px 0 4px}
+textarea{resize:vertical}
+label.lbl{font-size:13px;color:var(--muted);display:block;margin:12px 0 4px}
 nav.tabs{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:5}
 nav.tabs button{background:none;color:var(--muted);border-radius:0;padding:10px 4px 12px;font-size:12px;font-weight:500}
 nav.tabs button .ic{display:block;font-size:22px;line-height:1.2}
 nav.tabs button.on{color:var(--accent)}
 .view{display:none}.view.on{display:block}
-.drop{display:block;cursor:pointer;border:2px dashed var(--accent2);border-radius:18px;padding:28px 16px;text-align:center;background:var(--soft);color:var(--accent)}
+.drop{display:block;cursor:pointer;border:2px dashed var(--accent2);border-radius:18px;padding:24px 16px;text-align:center;background:var(--soft);color:var(--accent)}
 .drop b{display:block;font-size:18px;margin-bottom:4px}
 .thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-.thumbs img{width:72px;height:72px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
+.thumb{position:relative}
+.thumb img{width:76px;height:76px;object-fit:cover;border-radius:10px;border:1px solid var(--line);display:block}
+.thumb button{position:absolute;top:-8px;right:-8px;width:26px;height:26px;padding:0;border-radius:50%;font-size:13px;line-height:26px;background:var(--ink)}
+.steps{display:flex;gap:6px;margin:4px 0 2px;font-size:12px;color:var(--muted)}
+.steps span{flex:1;text-align:center;padding:6px 4px;border-radius:999px;background:#fff;border:1px solid var(--line)}
+.steps span.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.seg{display:flex;gap:8px}
+.seg button{background:#fff;color:var(--ink);border:1.5px solid var(--line);font-weight:500;padding:12px 8px}
+.seg button.on{border-color:var(--accent);background:var(--soft);color:var(--accent);font-weight:600}
+.ans{display:flex;gap:6px;flex-wrap:wrap}
+.ans button{width:auto;flex:1;min-width:44px;background:#fff;color:var(--ink);border:1.5px solid var(--line);padding:10px 6px}
+.ans button.on{border-color:var(--ok);background:var(--okbg);color:var(--ok)}
+.optin{display:flex;gap:8px;align-items:center;margin:6px 0}
+.optin b{width:22px;color:var(--accent)}
 .q{font-size:17px;font-weight:500;margin:6px 0 14px;white-space:pre-wrap}
 .opt{display:block;text-align:left;background:#fff;color:var(--ink);border:1.5px solid var(--line);margin:8px 0;font-weight:500;padding:12px 14px}
 .opt .l{display:inline-block;width:26px;color:var(--accent);font-weight:700}
+.opt:disabled{opacity:1}
 .opt.ok{border-color:var(--ok);background:var(--okbg)}
 .opt.bad{border-color:var(--bad);background:var(--badbg)}
 .tag{display:inline-block;font-size:12px;background:var(--soft);color:var(--accent);border-radius:999px;padding:2px 10px;margin-right:6px}
@@ -59,22 +74,39 @@ nav.tabs button.on{color:var(--accent)}
 .expl{margin-top:12px;padding:12px;border-radius:12px;background:var(--soft);font-size:15px}
 .flip{min-height:150px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:18px;white-space:pre-wrap}
 .prev{border:1px solid var(--line);border-radius:14px;padding:12px;margin:8px 0;background:#fff}
-.prev .x{float:right}
-.note{white-space:pre-wrap;font-size:14px}
-.toast{position:fixed;left:50%;top:16px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:9;display:none;max-width:90%}
-.spin{display:inline-block;width:18px;height:18px;border:2px solid #fff;border-right-color:transparent;border-radius:50%;animation:s 1s linear infinite;vertical-align:-3px;margin-right:8px}
+.prev .x{float:right;margin-left:8px}
+.note{white-space:pre-wrap;font-size:14px;background:var(--bg);border-radius:12px;padding:12px;margin-top:10px;max-height:320px;overflow:auto}
+.toast{position:fixed;left:50%;top:16px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:30;display:none;max-width:90%;max-height:40vh;overflow:auto}
+.spin{display:inline-block;width:18px;height:18px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:s 1s linear infinite;vertical-align:-3px;margin-right:8px}
 @keyframes s{to{transform:rotate(360deg)}}
 .progress{height:6px;background:var(--soft);border-radius:9px;overflow:hidden;margin-bottom:6px}
 .progress i{display:block;height:100%;background:var(--accent)}
 details summary{cursor:pointer;font-weight:600}
 .ders-row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
 .ders-row:last-child{border:0}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+
+/* kırpma ekranı */
+.crop{position:fixed;inset:0;background:#141010;z-index:20;display:flex;flex-direction:column;touch-action:none;user-select:none;-webkit-user-select:none}
+.crop[hidden]{display:none}
+.crop-top{color:#fff;text-align:center;padding:calc(10px + env(safe-area-inset-top)) 16px 6px;font-size:14px;opacity:.85}
+.crop-area{flex:1;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.crop-stage{position:relative}
+.crop-stage canvas{display:block}
+.crop-stage svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.hdl{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;touch-action:none}
+.hdl::after{content:"";position:absolute;inset:11px;border-radius:50%;background:#fff;border:3px solid var(--accent);box-shadow:0 1px 6px rgba(0,0,0,.5)}
+.loupe{position:absolute;width:110px;height:110px;border-radius:50%;border:3px solid #fff;box-shadow:0 2px 10px rgba(0,0,0,.6);overflow:hidden;pointer-events:none;display:none;background:#000}
+.loupe canvas{display:block}
+.crop-bar{display:flex;gap:8px;padding:10px 12px calc(12px + env(safe-area-inset-bottom))}
+.crop-bar button{padding:13px 8px}
+.crop-bar button.ghost{background:#2c2422;color:#fff}
 </style>
 </head>
 <body>
 <header class="top">
   <h1>TUS Spot</h1>
-  <p id="hello">Kendi notlarından, kendi soruların.</p>
+  <p>Kendi notlarından, kendi soruların.</p>
 </header>
 
 <main>
@@ -83,14 +115,20 @@ details summary{cursor:pointer;font-weight:600}
     <div class="card">
       <div class="stats">
         <div class="stat"><b id="s-due">0</b><span>Sırası gelen</span></div>
-        <div class="stat"><b id="s-total">0</b><span>Toplam soru</span></div>
+        <div class="stat"><b id="s-total">0</b><span>Kart / soru</span></div>
         <div class="stat"><b id="s-rate">–</b><span>Başarı</span></div>
       </div>
     </div>
     <div class="card" id="quiz-setup">
-      <h3>Test başlat</h3>
+      <h3>Çalışmaya başla</h3>
       <label class="lbl">Ders</label>
       <select id="f-ders"><option value="">Tüm dersler</option></select>
+      <label class="lbl">Ne sorulsun?</label>
+      <select id="f-tip">
+        <option value="">Kartlar ve test soruları</option>
+        <option value="coktan">Sadece test soruları</option>
+        <option value="kart">Sadece hatırlatma kartları</option>
+      </select>
       <label class="lbl">Mod</label>
       <select id="f-mod">
         <option value="due">Sırası gelenler (tekrar sistemi)</option>
@@ -107,20 +145,22 @@ details summary{cursor:pointer;font-weight:600}
 
   <!-- EKLE -->
   <section id="v-ekle" class="view">
-    <div class="card">
-      <h3>Fotoğraf yükle</h3>
-      <p class="muted">Not, kitap sayfası, spot bilgi ya da deneme sorusu. Sorular yalnızca fotoğraftaki bilgiden üretilir.</p>
+    <div class="steps"><span id="st1" class="on">1 · Fotoğraf</span><span id="st2">2 · Metin</span><span id="st3">3 · Kartlar</span></div>
+    <div id="step1" class="card">
+      <h3>Fotoğraf çek</h3>
+      <p class="muted">Çektikten sonra köşeleri sayfanın kenarlarına sürükle. Aynı konunun devamı için en fazla 4 fotoğraf.</p>
       <label class="drop" for="file">
         <b>📷 Fotoğraf çek / seç</b>
-        <span class="muted">En fazla 4 fotoğraf aynı konu için</span>
+        <span class="muted">Not, kitap sayfası, spot bilgi ya da deneme sorusu</span>
       </label>
       <input id="file" type="file" accept="image/*" multiple style="display:none" onchange="pick(this.files)">
       <div class="thumbs" id="thumbs"></div>
-      <label class="lbl">İsteğe bağlı not (ör. "sadece kırmızı kutuyu sor", "cevap C")</label>
+      <label class="lbl">İsteğe bağlı not (ör. "cevap C", "sadece kırmızı kutu")</label>
       <input id="extra" placeholder="Not…" autocapitalize="off">
-      <div style="margin-top:12px"><button id="btn-ingest" onclick="ingest()" disabled>Soruları çıkar</button></div>
+      <div style="margin-top:12px"><button id="btn-scan" onclick="scan()" disabled>Metni tara</button></div>
     </div>
-    <div id="preview"></div>
+    <div id="step2"></div>
+    <div id="step3"></div>
   </section>
 
   <!-- KÜTÜPHANE -->
@@ -138,17 +178,38 @@ details summary{cursor:pointer;font-weight:600}
   <button data-v="ekle"><span class="ic">📷</span>Ekle</button>
   <button data-v="kutup"><span class="ic">📚</span>Kütüphane</button>
 </nav>
+
+<div class="crop" id="crop" hidden>
+  <div class="crop-top">Köşeleri sayfanın kenarlarına sürükle</div>
+  <div class="crop-area" id="crop-area">
+    <div class="crop-stage" id="crop-stage">
+      <canvas id="crop-cv"></canvas>
+      <svg id="crop-svg"><path id="crop-shade" fill="rgba(0,0,0,.5)" fill-rule="evenodd"/><polygon id="crop-poly" fill="none" stroke="#e9b8a0" stroke-width="2"/></svg>
+      <div class="hdl" data-i="0"></div><div class="hdl" data-i="1"></div><div class="hdl" data-i="2"></div><div class="hdl" data-i="3"></div>
+      <div class="loupe" id="loupe"><canvas id="loupe-cv" width="110" height="110"></canvas></div>
+    </div>
+  </div>
+  <div class="crop-bar">
+    <button class="ghost" onclick="cropDone(false)">İptal</button>
+    <button class="ghost" onclick="cropRotate()">↻ Döndür</button>
+    <button class="ghost" onclick="cropFull()">Tümü</button>
+    <button onclick="cropDone(true)">Kırp ✓</button>
+  </div>
+</div>
 <div class="toast" id="toast"></div>
 
 <script>
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const L = 'ABCDE';
+const DERSLER = ['Anatomi','Fizyoloji','Histoloji-Embriyoloji','Biyokimya','Mikrobiyoloji','Patoloji','Farmakoloji','Dahiliye','Pediatri','Genel Cerrahi','Kadın Doğum','Küçük Stajlar','Diğer'];
 let DB = { cards: [], notes: [] };
 let PASS = '';
 try { PASS = localStorage.getItem('tus_pass') || ''; } catch {}
 
 function toast(m, ms = 2500) { const t = $('#toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(t._h); t._h = setTimeout(() => t.style.display = 'none', ms); }
+function busy(btn, text) { btn._t = btn.innerHTML; btn.disabled = true; btn.innerHTML = `<span class="spin"></span>${text}`; }
+function idle(btn) { btn.disabled = false; btn.innerHTML = btn._t; }
 
 async function api(path, body) {
   const r = await fetch(path, {
@@ -163,18 +224,20 @@ async function api(path, body) {
     try { localStorage.setItem('tus_pass', PASS); } catch {}
     return api(path, body);
   }
-  const j = await r.json().catch(() => ({ error: 'Sunucu yanıtı okunamadı' }));
+  if (r.status === 413) throw new Error('Fotoğraflar çok büyük, daha az fotoğrafla dene');
+  const j = await r.json().catch(() => ({ error: 'Sunucu yanıtı okunamadı (' + r.status + ')' }));
   if (!r.ok) throw new Error(j.error || r.status);
   return j;
 }
 
 // ---------- sekmeler
-document.querySelectorAll('nav.tabs button').forEach((b) => b.onclick = () => {
-  document.querySelectorAll('nav.tabs button').forEach((x) => x.classList.toggle('on', x === b));
-  document.querySelectorAll('.view').forEach((v) => v.classList.toggle('on', v.id === 'v-' + b.dataset.v));
-  if (b.dataset.v === 'kutup') renderLibrary();
+function tab(v) {
+  document.querySelectorAll('nav.tabs button').forEach((x) => x.classList.toggle('on', x.dataset.v === v));
+  document.querySelectorAll('.view').forEach((x) => x.classList.toggle('on', x.id === 'v-' + v));
+  if (v === 'kutup') renderLibrary();
   window.scrollTo(0, 0);
-});
+}
+document.querySelectorAll('nav.tabs button').forEach((b) => b.onclick = () => tab(b.dataset.v));
 
 // ---------- veri
 async function load() {
@@ -183,8 +246,7 @@ async function load() {
 }
 function renderStats() {
   const now = Date.now();
-  const valid = DB.cards.filter(usable);
-  $('#s-due').textContent = valid.filter((c) => c.due <= now).length;
+  $('#s-due').textContent = DB.cards.filter(usable).filter((c) => c.due <= now).length;
   $('#s-total').textContent = DB.cards.length;
   const seen = DB.cards.reduce((a, c) => a + c.seen, 0), right = DB.cards.reduce((a, c) => a + c.right, 0);
   $('#s-rate').textContent = seen ? Math.round(100 * right / seen) + '%' : '–';
@@ -193,81 +255,339 @@ function renderStats() {
   sel.innerHTML = '<option value="">Tüm dersler</option>' + dersler.map((d) => `<option ${d === cur ? 'selected' : ''}>${esc(d)}</option>`).join('');
 }
 const usable = (c) => c.tip === 'kart' || (Array.isArray(c.secenekler) && c.secenekler.length);
+function setStep(n) { [1, 2, 3].forEach((i) => $('#st' + i).classList.toggle('on', i === n)); $('#step1').style.display = n === 1 ? '' : 'none'; }
 
-// ---------- fotoğraf
-let IMGS = [];
-async function pick(files) {
-  const list = [...files].slice(0, 4 - IMGS.length);
-  for (const f of list) IMGS.push(await shrink(f));
-  $('#thumbs').innerHTML = IMGS.map((i, k) => `<img src="data:${i.mime};base64,${i.data}" onclick="IMGS.splice(${k},1);pick([])">`).join('');
-  $('#btn-ingest').disabled = !IMGS.length;
+// =====================================================================
+// 1) FOTOĞRAF + KIRPMA (4 köşe, perspektif düzeltme)
+// =====================================================================
+let IMGS = [];          // kırpılmış fotoğraflar: { mime, data }
+const CROP = { src: null, quad: null, scale: 1, resolve: null };
+
+async function pick(fileList) {
+  const files = [...fileList];   // önce kopyala: input temizlenince liste boşalır
   $('#file').value = '';
+  for (const f of files) {
+    if (IMGS.length >= 4) { toast('En fazla 4 fotoğraf'); break; }
+    let img;
+    try { img = await loadImage(f); } catch { toast('Fotoğraf açılamadı'); continue; }
+    const out = await openCrop(img);
+    if (out) IMGS.push(out);
+  }
+  renderThumbs();
 }
-function shrink(file) {
+function renderThumbs() {
+  $('#thumbs').innerHTML = IMGS.map((i, k) => `<div class="thumb"><img src="data:${i.mime};base64,${i.data}"><button onclick="IMGS.splice(${k},1);renderThumbs()">✕</button></div>`).join('');
+  $('#btn-scan').disabled = !IMGS.length;
+}
+function loadImage(file) {
   return new Promise((ok, no) => {
     const img = new Image();
-    img.onload = () => {
-      const max = 1800, s = Math.min(1, max / Math.max(img.width, img.height));
-      const c = document.createElement('canvas');
-      c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
-      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-      ok({ mime: 'image/jpeg', data: c.toDataURL('image/jpeg', 0.82).split(',')[1] });
-      URL.revokeObjectURL(img.src);
-    };
+    img.onload = () => ok(img);
     img.onerror = no;
     img.src = URL.createObjectURL(file);
   });
 }
 
-let DRAFT = null;
-async function ingest() {
-  const b = $('#btn-ingest');
-  b.disabled = true; b.innerHTML = '<span class="spin"></span>Okunuyor, sorular hazırlanıyor…';
-  try {
-    DRAFT = await api('/api/ingest', { images: IMGS, note: $('#extra').value.trim() });
-    DRAFT.sorular = (DRAFT.sorular || []).filter((s) => s && (s.tip === 'kart' ? s.on && s.arka : s.soru));
-    renderPreview();
-  } catch (e) { toast('Hata: ' + e.message, 6000); }
-  b.disabled = false; b.textContent = 'Soruları çıkar';
-}
-function renderPreview() {
-  const d = DRAFT;
-  $('#preview').innerHTML = `
-    <div class="card">
-      <h3>Kontrol et ve kaydet</h3>
-      <p class="muted">Yanlış okunan ya da istemediğin soruyu ✕ ile çıkar.</p>
-      <div class="row"><div><label class="lbl">Ders</label><input id="d-ders" value="${esc(d.ders)}"></div>
-      <div><label class="lbl">Konu</label><input id="d-konu" value="${esc(d.konu)}"></div></div>
-      <label class="lbl">Not (fotoğraftan)</label>
-      <textarea id="d-not" rows="5">${esc(d.not)}</textarea>
-      ${d.sorular.map((s, i) => `
-        <div class="prev">
-          <button class="small ghost x" onclick="DRAFT.sorular.splice(${i},1);renderPreview()">✕</button>
-          <span class="tag">${s.tip === 'kart' ? 'Kart' : 'Test'}</span>
-          ${s.tip === 'kart'
-            ? `<div style="margin-top:6px"><b>${esc(s.on)}</b><br>→ ${esc(s.arka)}</div>`
-            : `<div style="margin-top:6px"><b>${esc(s.soru)}</b>${(s.secenekler || []).map((o, k) => `<div>${L[k]}) ${esc(o)} ${k === s.dogru ? '✅' : ''}</div>`).join('')}
-               ${s.dogru == null ? '<div class="muted">Cevap fotoğrafta yok; soru gelince sen işaretleyeceksin.</div>' : ''}</div>`}
-        </div>`).join('')}
-      <div style="margin-top:12px"><button onclick="saveDraft()" ${d.sorular.length ? '' : 'disabled'}>${d.sorular.length} soruyu kaydet</button></div>
-    </div>`;
-}
-async function saveDraft() {
-  try {
-    const r = await api('/api/cards', { action: 'save', ders: $('#d-ders').value, konu: $('#d-konu').value, not: $('#d-not').value, sorular: DRAFT.sorular });
-    toast(`${r.added} soru eklendi 🎉`);
-    DRAFT = null; IMGS = []; $('#preview').innerHTML = ''; $('#thumbs').innerHTML = ''; $('#extra').value = '';
-    $('#btn-ingest').disabled = true;
-    await load();
-  } catch (e) { toast('Kaydedilemedi: ' + e.message, 6000); }
+// Kaynağı en fazla 2400 px'lik bir tuvale çiz (kırpma bu tuval üzerinden yapılır)
+function toCanvas(img, max = 2400) {
+  const w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+  const s = Math.min(1, max / Math.max(w, h));
+  const c = document.createElement('canvas');
+  c.width = Math.round(w * s); c.height = Math.round(h * s);
+  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+  return c;
 }
 
-// ---------- test
+function openCrop(img) {
+  CROP.src = toCanvas(img);
+  const w = CROP.src.width, h = CROP.src.height, m = 0.06;
+  CROP.quad = [[w * m, h * m], [w * (1 - m), h * m], [w * (1 - m), h * (1 - m)], [w * m, h * (1 - m)]];
+  $('#crop').hidden = false;
+  document.body.style.overflow = 'hidden';
+  layoutCrop();
+  return new Promise((ok) => (CROP.resolve = ok));
+}
+function layoutCrop() {
+  const area = $('#crop-area').getBoundingClientRect();
+  const w = CROP.src.width, h = CROP.src.height;
+  const s = Math.min((area.width - 32) / w, (area.height - 24) / h);
+  CROP.scale = s;
+  const cv = $('#crop-cv');
+  const dpr = window.devicePixelRatio || 1;
+  cv.width = Math.round(w * s * dpr); cv.height = Math.round(h * s * dpr);
+  cv.style.width = Math.round(w * s) + 'px'; cv.style.height = Math.round(h * s) + 'px';
+  cv.getContext('2d').drawImage(CROP.src, 0, 0, cv.width, cv.height);
+  $('#crop-stage').style.width = cv.style.width; $('#crop-stage').style.height = cv.style.height;
+  drawQuad();
+}
+function drawQuad() {
+  const s = CROP.scale, W = CROP.src.width * s, H = CROP.src.height * s;
+  const pts = CROP.quad.map(([x, y]) => [x * s, y * s]);
+  const poly = pts.map((p) => p.join(',')).join(' ');
+  $('#crop-poly').setAttribute('points', poly);
+  $('#crop-shade').setAttribute('d', `M0,0H${W}V${H}H0Z M${pts.map((p) => p.join(',')).join(' L')} Z`);
+  document.querySelectorAll('.hdl').forEach((el) => {
+    const [x, y] = pts[+el.dataset.i];
+    el.style.left = x + 'px'; el.style.top = y + 'px';
+  });
+}
+function showLoupe(x, y) {
+  const lp = $('#loupe'), s = CROP.scale, z = 2.5, R = 55;
+  lp.style.display = 'block';
+  // köşeyi kapatmasın diye parmağın üstünde göster
+  lp.style.left = (x * s - R) + 'px';
+  lp.style.top = (y * s - R - 90) + 'px';
+  const c = $('#loupe-cv').getContext('2d');
+  c.fillStyle = '#000'; c.fillRect(0, 0, 110, 110);
+  const sw = 110 / (s * z);
+  c.drawImage(CROP.src, x - sw / 2, y - sw / 2, sw, sw, 0, 0, 110, 110);
+  c.strokeStyle = '#e9b8a0'; c.lineWidth = 1.5;
+  c.beginPath(); c.moveTo(55, 40); c.lineTo(55, 70); c.moveTo(40, 55); c.lineTo(70, 55); c.stroke();
+}
+document.querySelectorAll('.hdl').forEach((el) => {
+  el.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    el.setPointerCapture(e.pointerId);
+    const i = +el.dataset.i;
+    const stage = $('#crop-stage').getBoundingClientRect();
+    const move = (ev) => {
+      const s = CROP.scale;
+      const x = Math.max(0, Math.min(CROP.src.width, (ev.clientX - stage.left) / s));
+      const y = Math.max(0, Math.min(CROP.src.height, (ev.clientY - stage.top) / s));
+      CROP.quad[i] = [x, y];
+      drawQuad(); showLoupe(x, y);
+    };
+    const up = () => {
+      el.removeEventListener('pointermove', move);
+      el.removeEventListener('pointerup', up);
+      el.removeEventListener('pointercancel', up);
+      $('#loupe').style.display = 'none';
+    };
+    el.addEventListener('pointermove', move);
+    el.addEventListener('pointerup', up);
+    el.addEventListener('pointercancel', up);
+    move(e);
+  });
+});
+function cropFull() {
+  const w = CROP.src.width, h = CROP.src.height;
+  CROP.quad = [[0, 0], [w, 0], [w, h], [0, h]];
+  drawQuad();
+}
+function cropRotate() {
+  const src = CROP.src, c = document.createElement('canvas');
+  c.width = src.height; c.height = src.width;
+  const g = c.getContext('2d');
+  g.translate(c.width, 0); g.rotate(Math.PI / 2); g.drawImage(src, 0, 0);
+  const H = src.height;
+  // köşeleri de döndür (saat yönünde 90°): (x,y) -> (H - y, x); sırayı koru
+  const q = CROP.quad.map(([x, y]) => [H - y, x]);
+  CROP.quad = [q[3], q[0], q[1], q[2]];
+  CROP.src = c;
+  layoutCrop();
+}
+function cropDone(ok) {
+  $('#crop').hidden = true;
+  document.body.style.overflow = '';
+  const res = CROP.resolve; CROP.resolve = null;
+  if (!ok) return res(null);
+  const out = warp(CROP.src, CROP.quad, 1800);
+  res({ mime: 'image/jpeg', data: out.toDataURL('image/jpeg', 0.85).split(',')[1] });
+}
+window.addEventListener('resize', () => { if (!$('#crop').hidden) layoutCrop(); });
+
+// Dörtgeni dikdörtgene düzleştir (perspektif dönüşümü, bilinear örnekleme)
+function warp(src, quad, maxSide) {
+  const [p0, p1, p2, p3] = quad;
+  const d = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+  let W = Math.max(d(p0, p1), d(p3, p2)), H = Math.max(d(p0, p3), d(p1, p2));
+  const k = Math.min(1, maxSide / Math.max(W, H));
+  W = Math.max(1, Math.round(W * k)); H = Math.max(1, Math.round(H * k));
+  // birim kareden dörtgene eşleme (Heckbert)
+  const [x0, y0] = p0, [x1, y1] = p1, [x2, y2] = p2, [x3, y3] = p3;
+  const dx1 = x1 - x2, dx2 = x3 - x2, dx3 = x0 - x1 + x2 - x3;
+  const dy1 = y1 - y2, dy2 = y3 - y2, dy3 = y0 - y1 + y2 - y3;
+  let a, b, c, dd, e, f, g, h;
+  if (Math.abs(dx3) < 1e-9 && Math.abs(dy3) < 1e-9) {
+    a = x1 - x0; b = x3 - x0; c = x0; dd = y1 - y0; e = y3 - y0; f = y0; g = 0; h = 0;
+  } else {
+    const den = dx1 * dy2 - dx2 * dy1;
+    g = (dx3 * dy2 - dx2 * dy3) / den; h = (dx1 * dy3 - dx3 * dy1) / den;
+    a = x1 - x0 + g * x1; b = x3 - x0 + h * x3; c = x0;
+    dd = y1 - y0 + g * y1; e = y3 - y0 + h * y3; f = y0;
+  }
+  const sw = src.width, sh = src.height;
+  const sdata = src.getContext('2d').getImageData(0, 0, sw, sh).data;
+  const out = document.createElement('canvas');
+  out.width = W; out.height = H;
+  const octx = out.getContext('2d');
+  const od = octx.createImageData(W, H), o = od.data;
+  for (let j = 0; j < H; j++) {
+    const v = (j + 0.5) / H;
+    for (let i = 0; i < W; i++) {
+      const u = (i + 0.5) / W;
+      const z = g * u + h * v + 1;
+      let sx = (a * u + b * v + c) / z - 0.5, sy = (dd * u + e * v + f) / z - 0.5;
+      if (sx < 0) sx = 0; if (sy < 0) sy = 0;
+      if (sx > sw - 1.001) sx = sw - 1.001; if (sy > sh - 1.001) sy = sh - 1.001;
+      const ix = sx | 0, iy = sy | 0, fx = sx - ix, fy = sy - iy;
+      const i00 = (iy * sw + ix) * 4, i10 = i00 + 4, i01 = i00 + sw * 4, i11 = i01 + 4;
+      const oi = (j * W + i) * 4;
+      for (let ch = 0; ch < 3; ch++) {
+        const top = sdata[i00 + ch] + (sdata[i10 + ch] - sdata[i00 + ch]) * fx;
+        const bot = sdata[i01 + ch] + (sdata[i11 + ch] - sdata[i01 + ch]) * fx;
+        o[oi + ch] = top + (bot - top) * fy;
+      }
+      o[oi + 3] = 255;
+    }
+  }
+  octx.putImageData(od, 0, 0);
+  return out;
+}
+
+// =====================================================================
+// 2) TARA → METİN (dijitalleştir, ne olduğunu sor, kaydet)
+// =====================================================================
+let SCAN = null;
+async function scan() {
+  const b = $('#btn-scan');
+  busy(b, 'Metin okunuyor…');
+  try {
+    const r = await api('/api/ocr', { images: IMGS, note: $('#extra').value.trim() });
+    SCAN = {
+      tur: r.tur === 'soru' ? 'soru' : 'bilgi',
+      ders: DERSLER.includes(r.ders) ? r.ders : (r.ders || 'Diğer'),
+      konu: r.konu || '',
+      metin: r.metin || '',
+      soru: r.soru && r.soru.soru ? r.soru : { soru: '', secenekler: ['', '', '', '', ''], dogru: null },
+    };
+    while (SCAN.soru.secenekler.length < 5) SCAN.soru.secenekler.push('');
+    renderScan();
+    setStep(2);
+    $('#step2').scrollIntoView({ behavior: 'smooth' });
+  } catch (e) { toast('Hata: ' + e.message, 8000); }
+  idle(b);
+}
+function collectScan() {
+  if (!SCAN || !$('#sc-metin')) return;
+  SCAN.ders = $('#sc-ders').value; SCAN.konu = $('#sc-konu').value; SCAN.metin = $('#sc-metin').value;
+  if (SCAN.tur === 'soru') {
+    SCAN.soru.soru = $('#sc-soru').value;
+    SCAN.soru.secenekler = [...document.querySelectorAll('.sc-opt')].map((x) => x.value);
+  }
+}
+function setTur(t) { collectScan(); SCAN.tur = t; renderScan(); }
+function setDogru(k) { collectScan(); SCAN.soru.dogru = k; renderScan(); }
+function renderScan() {
+  const s = SCAN, q = s.soru;
+  const dersOpts = [...new Set([...DERSLER, s.ders])].map((d) => `<option ${d === s.ders ? 'selected' : ''}>${esc(d)}</option>`).join('');
+  $('#step2').innerHTML = `
+    <div class="card">
+      <h3>Taranan metin</h3>
+      <label class="lbl">Bu ne?</label>
+      <div class="seg">
+        <button class="${s.tur === 'bilgi' ? 'on' : ''}" onclick="setTur('bilgi')">📌 Spot bilgi / not</button>
+        <button class="${s.tur === 'soru' ? 'on' : ''}" onclick="setTur('soru')">📝 Deneme sorusu</button>
+      </div>
+      <div class="row">
+        <div><label class="lbl">Ders</label><select id="sc-ders">${dersOpts}</select></div>
+        <div><label class="lbl">Konu</label><input id="sc-konu" value="${esc(s.konu)}"></div>
+      </div>
+      ${s.tur === 'soru' ? `
+        <label class="lbl">Soru kökü</label>
+        <textarea id="sc-soru" rows="3">${esc(q.soru)}</textarea>
+        <label class="lbl">Şıklar</label>
+        ${q.secenekler.slice(0, 5).map((o, k) => `<div class="optin"><b>${L[k]})</b><input class="sc-opt" value="${esc(o)}"></div>`).join('')}
+        <label class="lbl">Doğru cevap hangisi?</label>
+        <div class="ans">
+          ${L.split('').map((l, k) => `<button class="${q.dogru === k ? 'on' : ''}" onclick="setDogru(${k})">${l}</button>`).join('')}
+          <button class="${q.dogru == null ? 'on' : ''}" style="flex-basis:100%" onclick="setDogru(null)">Bilmiyorum, sonra işaretlerim</button>
+        </div>
+        ${q.dogru == null ? '<p class="muted">Bilmiyorsan soru çalışırken gelince işaretlersin.</p>' : ''}
+      ` : ''}
+      <label class="lbl">${s.tur === 'soru' ? 'Tam metin (açıklama dahil)' : 'Metin'} · düzeltebilirsin</label>
+      <textarea id="sc-metin" rows="${Math.min(16, Math.max(6, s.metin.split('\n').length + 1))}">${esc(s.metin)}</textarea>
+      <div class="btnrow">
+        <button id="btn-save-gen" onclick="saveScan(true)">Kaydet ve kart/soru üret</button>
+        <button id="btn-save" class="ghost" onclick="saveScan(false)">Sadece metni kaydet</button>
+        <button class="ghost" onclick="SCAN=null;$('#step2').innerHTML='';setStep(1)">← Fotoğrafa dön</button>
+      </div>
+    </div>`;
+}
+async function saveScan(gen) {
+  collectScan();
+  if (!SCAN.metin.trim()) return toast('Metin boş');
+  if (SCAN.tur === 'soru' && SCAN.soru.secenekler.filter((x) => x.trim()).length < 2) return toast('Şıkları doldur ya da türü "Spot bilgi" yap');
+  const b = $(gen ? '#btn-save-gen' : '#btn-save');
+  busy(b, 'Kaydediliyor…');
+  try {
+    const r = await api('/api/cards', { action: 'saveNote', ...SCAN });
+    toast(SCAN.tur === 'soru' ? 'Metin ve soru kaydedildi' : 'Metin kaydedildi');
+    SCAN = null; IMGS = []; renderThumbs(); $('#extra').value = ''; $('#step2').innerHTML = '';
+    await load();
+    if (gen) generateFor(r.id); else setStep(1);
+  } catch (e) { toast('Kaydedilemedi: ' + e.message, 6000); idle(b); }
+}
+
+// =====================================================================
+// 3) METİNDEN KART / TEST SORUSU ÜRET
+// =====================================================================
+let GEN = null;
+async function generateFor(noteId) {
+  tab('ekle'); setStep(3);
+  const n = DB.notes.find((x) => x.id === noteId);
+  $('#step3').innerHTML = `<div class="card"><h3>Kartlar hazırlanıyor</h3><p class="muted"><span class="spin"></span>${esc(n ? n.konu || n.ders : '')} metninden hatırlatma kartı ve test sorusu çıkarılıyor…</p></div>`;
+  $('#step3').scrollIntoView({ behavior: 'smooth' });
+  try {
+    GEN = await api('/api/generate', { noteId });
+    renderGen();
+  } catch (e) {
+    $('#step3').innerHTML = `<div class="card"><h3>Kartlar üretilemedi</h3><p class="muted">${esc(e.message)}</p>
+      <p class="muted">Metin kaydedildi; Kütüphane'den tekrar deneyebilirsin.</p>
+      <div class="btnrow"><button onclick="generateFor('${noteId}')">Tekrar dene</button><button class="ghost" onclick="closeGen()">Kapat</button></div></div>`;
+  }
+}
+function renderGen() {
+  const g = GEN;
+  $('#step3').innerHTML = `
+    <div class="card">
+      <h3>Kartları kontrol et</h3>
+      <p class="muted">Hepsi yalnızca kaydettiğin metinden. İstemediğini ✕ ile çıkar.</p>
+      ${g.sorular.map((s, i) => `
+        <div class="prev">
+          <button class="small ghost x" onclick="GEN.sorular.splice(${i},1);renderGen()">✕</button>
+          <span class="tag">${s.tip === 'kart' ? 'Hatırlatma kartı' : 'Test sorusu'}</span>
+          ${s.tip === 'kart'
+            ? `<div style="margin-top:6px"><b>${esc(s.on)}</b><br>→ ${esc(s.arka)}</div>`
+            : `<div style="margin-top:6px"><b>${esc(s.soru)}</b>${(s.secenekler || []).map((o, k) => `<div>${L[k]}) ${esc(o)} ${k === s.dogru ? '✅' : ''}</div>`).join('')}</div>`}
+          ${s.kaynak ? `<div class="src">${esc(s.kaynak)}</div>` : ''}
+        </div>`).join('') || '<p class="muted">Öneri kalmadı.</p>'}
+      <div class="btnrow">
+        <button id="btn-add" onclick="addGen()" ${g.sorular.length ? '' : 'disabled'}>${g.sorular.length} kartı kaydet</button>
+        <button class="ghost" onclick="closeGen()">Vazgeç</button>
+      </div>
+    </div>`;
+}
+async function addGen() {
+  const b = $('#btn-add');
+  busy(b, 'Kaydediliyor…');
+  try {
+    const r = await api('/api/cards', { action: 'addCards', noteId: GEN.noteId, sorular: GEN.sorular });
+    toast(`${r.added} kart eklendi 🎉`);
+    closeGen();
+    await load();
+  } catch (e) { toast('Kaydedilemedi: ' + e.message, 6000); idle(b); }
+}
+function closeGen() { GEN = null; $('#step3').innerHTML = ''; setStep(1); }
+
+// =====================================================================
+// ÇALIŞ (test + kartlar, aralıklı tekrar)
+// =====================================================================
 let Q = [], qi = 0, score = 0;
 function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 function startQuiz() {
-  const ders = $('#f-ders').value, mod = $('#f-mod').value, n = +$('#f-n').value, now = Date.now();
-  let pool = DB.cards.filter(usable).filter((c) => !ders || c.ders === ders);
+  const ders = $('#f-ders').value, tip = $('#f-tip').value, mod = $('#f-mod').value, n = +$('#f-n').value, now = Date.now();
+  let pool = DB.cards.filter(usable).filter((c) => !ders || c.ders === ders).filter((c) => !tip || c.tip === tip);
   if (mod === 'due') pool = pool.filter((c) => c.due <= now).sort((a, b) => a.box - b.box || a.due - b.due);
   if (mod === 'wrong') pool = pool.filter((c) => (c.wrong || 0) > 0).sort((a, b) => a.box - b.box);
   if (mod === 'new') pool = pool.filter((c) => !c.seen);
@@ -290,7 +610,7 @@ function head() {
   return `<div class="progress"><i style="width:${100 * qi / Q.length}%"></i></div>
     <div class="row" style="align-items:center"><div class="muted">${qi + 1} / ${Q.length}</div>
     <div style="text-align:right"><button class="small ghost" onclick="backSetup()">Bitir</button></div></div>
-    <div style="margin-top:8px"><span class="tag">${esc(c.ders)}</span><span class="tag">${esc(c.konu)}</span></div>`;
+    <div style="margin-top:8px"><span class="tag">${esc(c.ders)}</span>${c.konu ? `<span class="tag">${esc(c.konu)}</span>` : ''}${c.orijinal ? '<span class="tag">Deneme sorusu</span>' : ''}</div>`;
 }
 function showQ() {
   if (qi >= Q.length) return endQuiz();
@@ -301,10 +621,10 @@ function showQ() {
       <div id="ans"><button onclick="reveal()">Cevabı göster</button></div></div>`;
     return;
   }
-  c._order = shuffle(c.secenekler.map((_, k) => k));
+  c._order = c.orijinal ? c.secenekler.map((_, k) => k) : shuffle(c.secenekler.map((_, k) => k));
   $('#quiz').innerHTML = `<div class="card">${head()}
     <div class="q">${esc(c.soru)}</div>
-    ${c.dogru == null ? '<p class="muted">Bu sorunun cevabı fotoğrafta yoktu: doğru şıkkı işaretle, kaydedeyim.</p>' : ''}
+    ${c.dogru == null ? '<p class="muted">Bu sorunun cevabı kayıtlı değil: doğru şıkkı işaretle, kaydedeyim.</p>' : ''}
     <div id="opts">${c._order.map((k, p) => `<button class="opt" data-k="${k}" onclick="answer(${k})"><span class="l">${L[p]}</span>${esc(c.secenekler[k])}</button>`).join('')}</div>
     <div id="after"></div></div>`;
 }
@@ -328,7 +648,7 @@ async function answer(k) {
   document.querySelector(`.opt[data-k="${c.dogru}"]`).classList.add('ok');
   if (!ok) document.querySelector(`.opt[data-k="${k}"]`).classList.add('bad');
   $('#after').innerHTML = `${c.aciklama ? `<div class="expl">${esc(c.aciklama)}</div>` : ''}
-    ${c.kaynak ? `<div class="src">${esc(c.kaynak)}</div>` : ''}
+    ${c.kaynak && !c.orijinal ? `<div class="src">${esc(c.kaynak)}</div>` : ''}
     <div style="margin-top:12px"><button onclick="grade(${ok})">Sonraki</button></div>`;
 }
 async function grade(ok) {
@@ -341,22 +661,30 @@ async function grade(ok) {
   qi++; showQ();
 }
 
-// ---------- kütüphane
+// =====================================================================
+// KÜTÜPHANE
+// =====================================================================
 function renderLibrary() {
   const by = {};
   for (const c of DB.cards) { by[c.ders] ??= { n: 0, seen: 0, right: 0 }; by[c.ders].n++; by[c.ders].seen += c.seen; by[c.ders].right += c.right; }
-  $('#by-ders').innerHTML = Object.keys(by).sort().map((d) => `<div class="ders-row"><span>${esc(d)}</span><span class="muted">${by[d].n} soru · ${by[d].seen ? Math.round(100 * by[d].right / by[d].seen) + '%' : '–'}</span></div>`).join('') || '<p class="muted">Henüz bir şey yüklenmedi. “Ekle” sekmesinden ilk fotoğrafı yükle.</p>';
+  for (const n of DB.notes) by[n.ders] ??= { n: 0, seen: 0, right: 0 };
+  $('#by-ders').innerHTML = Object.keys(by).sort().map((d) => `<div class="ders-row"><span>${esc(d)}</span><span class="muted">${DB.notes.filter((n) => n.ders === d).length} metin · ${by[d].n} kart · ${by[d].seen ? Math.round(100 * by[d].right / by[d].seen) + '%' : '–'}</span></div>`).join('') || '<p class="muted">Henüz bir şey yüklenmedi. “Ekle” sekmesinden ilk fotoğrafı yükle.</p>';
   const notes = [...DB.notes].sort((a, b) => b.created - a.created);
   $('#notes').innerHTML = notes.map((n) => {
     const cs = DB.cards.filter((c) => c.noteId === n.id);
-    return `<div class="card"><details><summary>${esc(n.konu || 'Not')} <span class="tag">${esc(n.ders)}</span> <span class="muted">${cs.length} soru</span></summary>
-      <div class="note" style="margin-top:10px">${esc(n.not)}</div>
+    const aiCount = cs.filter((c) => !c.orijinal).length;
+    return `<div class="card"><details><summary>${esc(n.konu || 'Metin')} <span class="tag">${esc(n.ders)}</span><span class="tag">${n.tur === 'soru' ? 'Deneme sorusu' : 'Spot bilgi'}</span> <span class="muted">${cs.length} kart</span></summary>
+      <div class="note">${esc(n.metin || n.not)}</div>
       <div class="muted" style="margin-top:8px">${new Date(n.created).toLocaleDateString('tr-TR')}</div>
-      <div style="margin-top:10px"><button class="small ghost" onclick="delNote('${n.id}')">Bu notu ve sorularını sil</button></div></details></div>`;
+      <div class="btnrow">
+        <button class="small" onclick="generateFor('${n.id}')">✨ ${aiCount ? 'Daha fazla kart üret' : 'Kart/soru üret'}</button>
+        <button class="small ghost" onclick="delNote('${n.id}')">Sil</button>
+      </div></details>
+      ${!aiCount ? '<p class="muted" style="margin:8px 0 0">Bu metinden henüz kart üretilmedi.</p>' : ''}</div>`;
   }).join('');
 }
 async function delNote(id) {
-  if (!confirm('Bu not ve sorularının hepsi silinsin mi?')) return;
+  if (!confirm('Bu metin ve ondan üretilen kartların hepsi silinsin mi?')) return;
   try { await api('/api/cards', { action: 'deleteNote', id }); await load(); renderLibrary(); toast('Silindi'); } catch (e) { toast(e.message); }
 }
 

@@ -1,1 +1,1 @@
-{ "functions": { "api/ingest.js": { "maxDuration": 60 } } }
+{ "functions": { "api/ocr.js": { "maxDuration": 60 }, "api/generate.js": { "maxDuration": 60 } } }
