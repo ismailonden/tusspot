@@ -15,6 +15,7 @@ export default async function handler(req, res) {
     const sorular = (out.sorular || []).filter((s) => s && (s.tip === 'kart' ? s.on && s.arka : s.soru && Array.isArray(s.secenekler)));
     res.json({ noteId, sorular });
   } catch (e) {
+    console.error('%s hatası:', req.url, e.message);
     res.status(500).json({ error: e.message });
   }
 }

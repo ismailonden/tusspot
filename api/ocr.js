@@ -13,6 +13,7 @@ export default async function handler(req, res) {
     const out = await ai([...images.slice(0, 4).map((img) => ({ img })), { text: OCR_PROMPT + extra }]);
     res.json(out);
   } catch (e) {
+    console.error('%s hatası:', req.url, e.message);
     res.status(500).json({ error: e.message });
   }
 }

@@ -87,10 +87,28 @@ function parseJSON(text) {
   return JSON.parse(text.slice(s, e + 1));
 }
 
+let CACHED_MODEL = null;
+function geminiMsg(t) { try { return JSON.parse(t).error.message; } catch { return t.slice(0, 300); } }
+async function pickModel(key) {
+  try {
+    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?pageSize=200&key=${key}`);
+    if (!r.ok) return null;
+    const { models = [] } = await r.json();
+    const ok = models
+      .filter((m) => (m.supportedGenerationMethods || []).includes('generateContent'))
+      .map((m) => m.name.replace(/^models\//, ''))
+      .filter((n) => /flash/.test(n) && !/lite|image|tts|audio|live|thinking|exp/.test(n));
+    const ver = (n) => parseFloat((n.match(/gemini-(\d+(\.\d+)?)/) || [])[1] || 0);
+    ok.sort((a, b) => ver(b) - ver(a) || a.length - b.length);
+    console.log('Gemini model seçildi:', ok[0], 'adaylar:', ok.slice(0, 5).join(', '));
+    return ok[0] || null;
+  } catch { return null; }
+}
+
 // parts: [{ img: { mime, data(base64) } } | { text }]  →  JSON nesnesi
 export async function ai(parts) {
   if (process.env.GEMINI_API_KEY) {
-    const models = [process.env.GEMINI_MODEL, 'gemini-3.8-flash', 'gemini-flash-latest'].filter(Boolean);
+    const key = process.env.GEMINI_API_KEY;
     const body = JSON.stringify({
       contents: [{
         role: 'user',
@@ -98,17 +116,33 @@ export async function ai(parts) {
       }],
       generationConfig: { responseMimeType: 'application/json', temperature: 0.2 },
     });
+    const call = (model) => fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`,
+      { method: 'POST', headers: { 'Content-Type': 'application/json' }, body }
+    );
+    const tried = [];
     let r;
-    for (const model of models) {
-      r = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${process.env.GEMINI_API_KEY}`,
-        { method: 'POST', headers: { 'Content-Type': 'application/json' }, body }
-      );
-      if (r.status !== 404) break; // model kaldırılmışsa sıradakini dene
+    const models = [process.env.GEMINI_MODEL, CACHED_MODEL, 'gemini-3.8-flash', 'gemini-flash-latest'].filter(Boolean);
+    for (const m of [...new Set(models)]) {
+      r = await call(m); tried.push(`${m}:${r.status}`);
+      if (r.status !== 404) { if (r.ok) CACHED_MODEL = m; break; }
     }
-    if (!r.ok) throw new Error(`Gemini hatası: ${r.status} ${await r.text()}`);
+    // Hepsi kaldırılmışsa: bu anahtarda açık olan en yeni "flash" modelini bul
+    if (r.status === 404) {
+      const m = await pickModel(key);
+      if (m) { r = await call(m); tried.push(`${m}:${r.status}`); if (r.ok) CACHED_MODEL = m; }
+    }
+    if (!r.ok) {
+      const t = await r.text();
+      console.error('Gemini hatası', tried.join(' '), t.slice(0, 500));
+      throw new Error(`Gemini hatası (${tried.join(', ')}): ${geminiMsg(t)}`);
+    }
     const j = await r.json();
     const text = j.candidates?.[0]?.content?.parts?.map((p) => p.text || '').join('') || '';
+    if (!text) {
+      console.error('Gemini boş yanıt', JSON.stringify(j).slice(0, 500));
+      throw new Error('Gemini boş yanıt verdi' + (j.promptFeedback?.blockReason ? ` (${j.promptFeedback.blockReason})` : ''));
+    }
     return parseJSON(text);
   }
   if (process.env.ANTHROPIC_API_KEY) {
