@@ -89,10 +89,10 @@ function parseJSON(text) {
 
 let CACHED_MODEL = null;
 function geminiMsg(t) { try { return JSON.parse(t).error.message; } catch { return t.slice(0, 300); } }
-async function pickModel(key) {
+async function listModels(key) {
   try {
     const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?pageSize=200&key=${key}`);
-    if (!r.ok) return null;
+    if (!r.ok) return [];
     const { models = [] } = await r.json();
     const ok = models
       .filter((m) => (m.supportedGenerationMethods || []).includes('generateContent'))
@@ -100,9 +100,9 @@ async function pickModel(key) {
       .filter((n) => /flash/.test(n) && !/lite|image|tts|audio|live|thinking|exp/.test(n));
     const ver = (n) => parseFloat((n.match(/gemini-(\d+(\.\d+)?)/) || [])[1] || 0);
     ok.sort((a, b) => ver(b) - ver(a) || a.length - b.length);
-    console.log('Gemini model seçildi:', ok[0], 'adaylar:', ok.slice(0, 5).join(', '));
-    return ok[0] || null;
-  } catch { return null; }
+    console.log('Gemini model adayları:', ok.slice(0, 5).join(', '));
+    return ok;
+  } catch { return []; }
 }
 
 // parts: [{ img: { mime, data(base64) } } | { text }]  →  JSON nesnesi
@@ -121,20 +121,39 @@ export async function ai(parts) {
       { method: 'POST', headers: { 'Content-Type': 'application/json' }, body }
     );
     const tried = [];
+    const busy = (st) => st === 503 || st === 429 || st === 500;
+    const sleep = (ms) => new Promise((ok) => setTimeout(ok, ms));
+    const t0 = Date.now();
+    // Bir modeli dene; yoğunluk hatasında kısa aralıklarla tekrar dene
+    const attempt = async (m) => {
+      let res;
+      for (let i = 0; i < 2; i++) {
+        res = await call(m); tried.push(`${m}:${res.status}`);
+        if (!busy(res.status) || Date.now() - t0 > 35000) break;
+        if (i < 1) await sleep(1500);
+      }
+      return res;
+    };
     let r;
-    const models = [process.env.GEMINI_MODEL, CACHED_MODEL, 'gemini-3.8-flash', 'gemini-flash-latest'].filter(Boolean);
-    for (const m of [...new Set(models)]) {
-      r = await call(m); tried.push(`${m}:${r.status}`);
-      if (r.status !== 404) { if (r.ok) CACHED_MODEL = m; break; }
-    }
-    // Hepsi kaldırılmışsa: bu anahtarda açık olan en yeni "flash" modelini bul
-    if (r.status === 404) {
-      const m = await pickModel(key);
-      if (m) { r = await call(m); tried.push(`${m}:${r.status}`); if (r.ok) CACHED_MODEL = m; }
+    const queue = [...new Set([process.env.GEMINI_MODEL, CACHED_MODEL, 'gemini-3.8-flash', 'gemini-flash-latest'].filter(Boolean))];
+    let discovered = false;
+    while (queue.length) {
+      const m = queue.shift();
+      r = await attempt(m);
+      if (r.ok) { CACHED_MODEL = m; break; }
+      if (r.status !== 404 && !busy(r.status)) break;          // anahtar / istek hatası: başka model denemenin anlamı yok
+      if (!queue.length && !discovered) {                      // bu anahtarda açık başka flash modelleri
+        discovered = true;
+        const tl = tried.map((x) => x.split(':')[0]);
+        for (const x of await listModels(key)) if (!tl.includes(x)) queue.push(x);
+        queue.splice(2);                                      // en fazla 2 ek model
+      }
+      if (Date.now() - t0 > 45000) break;
     }
     if (!r.ok) {
       const t = await r.text();
       console.error('Gemini hatası', tried.join(' '), t.slice(0, 500));
+      if (busy(r.status)) throw new Error(`Google'ın yapay zeka sunucuları şu an çok yoğun (${[...new Set(tried.map((x) => x.split(':')[0]))].join(', ')} denendi). Birkaç dakika sonra tekrar dene; fotoğraflar ekranda duruyor.`);
       throw new Error(`Gemini hatası (${tried.join(', ')}): ${geminiMsg(t)}`);
     }
     const j = await r.json();
