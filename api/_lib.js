@@ -1,3 +1,5 @@
+import Anthropic from '@anthropic-ai/sdk';
+
 // Ortak yardımcılar: kimlik kontrolü, Redis (Upstash REST) deposu, yapay zeka çağrısı
 
 const KV_URL = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
@@ -107,7 +109,43 @@ async function listModels(key) {
 
 // parts: [{ img: { mime, data(base64) } } | { text }]  →  JSON nesnesi
 export async function ai(parts) {
-  if (process.env.GEMINI_API_KEY) {
+  const errors = [];
+  if (process.env.ANTHROPIC_API_KEY) {
+    try { return await claude(parts); }
+    catch (e) {
+      console.error('Claude hatası:', e.status || '', e.message);
+      errors.push(e);
+      // anahtar / istek hatasında Gemini'ye geçmenin faydası yok, yoğunlukta var
+      if (!process.env.GEMINI_API_KEY) throw e;
+    }
+  }
+  if (process.env.GEMINI_API_KEY) return gemini(parts);
+  throw new Error('Yapay zeka anahtarı tanımlı değil (ANTHROPIC_API_KEY veya GEMINI_API_KEY).');
+}
+
+// Claude Haiku 5.5: ucuz ve hızlı; metin okuma için düşük effort yeterli
+let anthropic = null;
+async function claude(parts) {
+  anthropic ??= new Anthropic({ timeout: 120 * 1000, maxRetries: 2 });
+  const msg = await anthropic.messages.create({
+    model: process.env.ANTHROPIC_MODEL || 'claude-haiku-5-5',
+    max_tokens: 16000,
+    output_config: { effort: 'low' },
+    messages: [{
+      role: 'user',
+      content: parts.map((p) => (p.img
+        ? { type: 'image', source: { type: 'base64', media_type: p.img.mime, data: p.img.data } }
+        : { type: 'text', text: p.text })),
+    }],
+  });
+  console.log(`Claude ${msg.model} → ${msg.stop_reason}, giriş ${msg.usage.input_tokens} / çıkış ${msg.usage.output_tokens} token`);
+  if (msg.stop_reason === 'refusal') throw new Error('Claude bu içeriği işlemeyi reddetti');
+  if (msg.stop_reason === 'max_tokens') throw new Error('Claude yanıtı yarıda kesildi (metin çok uzun)');
+  return parseJSON(msg.content.filter((c) => c.type === 'text').map((c) => c.text).join(''));
+}
+
+async function gemini(parts) {
+  {
     const key = process.env.GEMINI_API_KEY;
     const contents = [{
       role: 'user',
@@ -181,30 +219,6 @@ export async function ai(parts) {
     }
     return parseJSON(text);
   }
-  if (process.env.ANTHROPIC_API_KEY) {
-    const r = await fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST',
-      headers: {
-        'x-api-key': process.env.ANTHROPIC_API_KEY,
-        'anthropic-version': '2023-06-01',
-        'content-type': 'application/json',
-      },
-      body: JSON.stringify({
-        model: process.env.ANTHROPIC_MODEL || 'claude-sonnet-5-5',
-        max_tokens: 8000,
-        messages: [{
-          role: 'user',
-          content: parts.map((p) => (p.img
-            ? { type: 'image', source: { type: 'base64', media_type: p.img.mime, data: p.img.data } }
-            : { type: 'text', text: p.text })),
-        }],
-      }),
-    });
-    if (!r.ok) throw new Error(`Claude API hatası: ${r.status} ${await r.text()}`);
-    const j = await r.json();
-    return parseJSON(j.content.map((c) => c.text || '').join(''));
-  }
-  throw new Error('Yapay zeka anahtarı tanımlı değil (GEMINI_API_KEY veya ANTHROPIC_API_KEY).');
 }
 
 export const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
