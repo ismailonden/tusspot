@@ -161,7 +161,6 @@ details summary{cursor:pointer;font-weight:600}
       <div class="thumbs" id="thumbs"></div>
       <label class="lbl">Branş <span class="req">*</span></label>
       <div class="chips" id="brans"></div>
-      <input id="brans-diger" placeholder="Branş adını yaz (ör. Radyoloji, Etik)" style="display:none;margin-top:8px" oninput="BRANS=this.value.trim();saveBrans();checkScan()">
       <label class="lbl">İsteğe bağlı not (ör. "cevap C", "sadece kırmızı kutu")</label>
       <input id="extra" placeholder="Not…" autocapitalize="off">
       <div style="margin-top:12px"><button id="btn-scan" onclick="scan()" disabled>Metni tara</button></div>
@@ -282,25 +281,15 @@ async function pick(fileList) {
   }
   renderThumbs();
 }
-// ---------- branş seçimi (zorunlu, "Diğer" serbest yazı)
-const BRANSLAR = DERSLER.filter((d) => d !== 'Diğer');
-let BRANS = '', DIGER = false;
+// ---------- branş seçimi (zorunlu)
+let BRANS = '';
 try { BRANS = localStorage.getItem('tus_brans') || ''; } catch {}
-DIGER = !!BRANS && !BRANSLAR.includes(BRANS);
-function saveBrans() { try { localStorage.setItem('tus_brans', BRANS); } catch {} }
+if (BRANS && !DERSLER.includes(BRANS)) BRANS = 'Diğer';
 function renderBrans() {
-  $('#brans').innerHTML = BRANSLAR.map((d) => `<button class="${!DIGER && BRANS === d ? 'on' : ''}" onclick="pickBrans('${d}')">${esc(d)}</button>`).join('')
-    + `<button class="${DIGER ? 'on' : ''}" onclick="pickBrans(null)">Diğer…</button>`;
-  const inp = $('#brans-diger');
-  inp.style.display = DIGER ? '' : 'none';
-  if (DIGER && document.activeElement !== inp) inp.value = BRANS;
+  $('#brans').innerHTML = DERSLER.map((d) => `<button class="${BRANS === d ? 'on' : ''}" onclick="pickBrans('${d}')">${esc(d)}</button>`).join('');
   checkScan();
 }
-function pickBrans(d) {
-  if (d) { DIGER = false; BRANS = d; }
-  else { DIGER = true; BRANS = $('#brans-diger').value.trim(); setTimeout(() => $('#brans-diger').focus(), 0); }
-  saveBrans(); renderBrans();
-}
+function pickBrans(d) { BRANS = d; try { localStorage.setItem('tus_brans', d); } catch {} renderBrans(); }
 function checkScan() {
   const b = $('#btn-scan');
   b.disabled = !IMGS.length || !BRANS;
