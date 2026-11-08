@@ -1,0 +1,1 @@
+{ "functions": { "api/ingest.js": { "maxDuration": 60 } } }

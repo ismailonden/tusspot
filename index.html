@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#7a3e2e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="TUS Spot">
+<link rel="manifest" href="/manifest.json">
+<link rel="apple-touch-icon" href="/icon.svg">
+<link rel="icon" href="/icon.svg">
+<title>TUS Spot</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#fbf5f0; --card:#fff; --ink:#2b1a14; --muted:#8a7068; --line:#ecdcd2;
+  --accent:#a8533c; --accent2:#e9b8a0; --soft:#f6e6dc;
+  --ok:#2f7d5b; --okbg:#e3f3ea; --bad:#b33a3a; --badbg:#fbe5e3;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif}
+body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;margin:0}
+main{max-width:640px;margin:0 auto;padding:16px}
+header.top{padding:20px 16px 4px;max-width:640px;margin:0 auto}
+header.top h1{font-size:28px;color:var(--accent)}
+header.top p{margin:2px 0 0;color:var(--muted);font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 1px 2px rgba(80,40,20,.04)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{background:var(--soft);border-radius:14px;padding:12px;text-align:center}
+.stat b{display:block;font-size:24px;font-family:Fraunces,serif;color:var(--accent)}
+.stat span{font-size:12px;color:var(--muted)}
+button,.btn{font:inherit;border:0;border-radius:14px;padding:14px 16px;background:var(--accent);color:#fff;font-weight:600;width:100%;cursor:pointer}
+button.ghost{background:var(--soft);color:var(--accent)}
+button.small{width:auto;padding:8px 12px;font-size:14px;border-radius:10px}
+button:disabled{opacity:.5}
+.row{display:flex;gap:8px}
+.row>*{flex:1}
+select,textarea,input{font:inherit;width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
+label.lbl{font-size:13px;color:var(--muted);display:block;margin:10px 0 4px}
+nav.tabs{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav.tabs button{background:none;color:var(--muted);border-radius:0;padding:10px 4px 12px;font-size:12px;font-weight:500}
+nav.tabs button .ic{display:block;font-size:22px;line-height:1.2}
+nav.tabs button.on{color:var(--accent)}
+.view{display:none}.view.on{display:block}
+.drop{border:2px dashed var(--accent2);border-radius:18px;padding:28px 16px;text-align:center;background:var(--soft);color:var(--accent)}
+.drop b{display:block;font-size:18px;margin-bottom:4px}
+.thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.thumbs img{width:72px;height:72px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
+.q{font-size:17px;font-weight:500;margin:6px 0 14px;white-space:pre-wrap}
+.opt{display:block;text-align:left;background:#fff;color:var(--ink);border:1.5px solid var(--line);margin:8px 0;font-weight:500;padding:12px 14px}
+.opt .l{display:inline-block;width:26px;color:var(--accent);font-weight:700}
+.opt.ok{border-color:var(--ok);background:var(--okbg)}
+.opt.bad{border-color:var(--bad);background:var(--badbg)}
+.tag{display:inline-block;font-size:12px;background:var(--soft);color:var(--accent);border-radius:999px;padding:2px 10px;margin-right:6px}
+.muted{color:var(--muted);font-size:14px}
+.src{font-size:13px;color:var(--muted);border-left:3px solid var(--accent2);padding-left:10px;margin-top:10px}
+.expl{margin-top:12px;padding:12px;border-radius:12px;background:var(--soft);font-size:15px}
+.flip{min-height:150px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:18px;white-space:pre-wrap}
+.prev{border:1px solid var(--line);border-radius:14px;padding:12px;margin:8px 0;background:#fff}
+.prev .x{float:right}
+.note{white-space:pre-wrap;font-size:14px}
+.toast{position:fixed;left:50%;top:16px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:9;display:none;max-width:90%}
+.spin{display:inline-block;width:18px;height:18px;border:2px solid #fff;border-right-color:transparent;border-radius:50%;animation:s 1s linear infinite;vertical-align:-3px;margin-right:8px}
+@keyframes s{to{transform:rotate(360deg)}}
+.progress{height:6px;background:var(--soft);border-radius:9px;overflow:hidden;margin-bottom:6px}
+.progress i{display:block;height:100%;background:var(--accent)}
+details summary{cursor:pointer;font-weight:600}
+.ders-row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
+.ders-row:last-child{border:0}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>TUS Spot</h1>
+  <p id="hello">Kendi notlarından, kendi soruların.</p>
+</header>
+
+<main>
+  <!-- ÇALIŞ -->
+  <section id="v-calis" class="view on">
+    <div class="card">
+      <div class="stats">
+        <div class="stat"><b id="s-due">0</b><span>Sırası gelen</span></div>
+        <div class="stat"><b id="s-total">0</b><span>Toplam soru</span></div>
+        <div class="stat"><b id="s-rate">–</b><span>Başarı</span></div>
+      </div>
+    </div>
+    <div class="card" id="quiz-setup">
+      <h3>Test başlat</h3>
+      <label class="lbl">Ders</label>
+      <select id="f-ders"><option value="">Tüm dersler</option></select>
+      <label class="lbl">Mod</label>
+      <select id="f-mod">
+        <option value="due">Sırası gelenler (tekrar sistemi)</option>
+        <option value="wrong">Yanlış yaptıklarım</option>
+        <option value="new">Hiç görmediklerim</option>
+        <option value="all">Karışık (hepsi)</option>
+      </select>
+      <label class="lbl">Soru sayısı</label>
+      <select id="f-n"><option>10</option><option selected>20</option><option>40</option><option value="999">Hepsi</option></select>
+      <div style="margin-top:14px"><button onclick="startQuiz()">Başla</button></div>
+    </div>
+    <div id="quiz" style="display:none"></div>
+  </section>
+
+  <!-- EKLE -->
+  <section id="v-ekle" class="view">
+    <div class="card">
+      <h3>Fotoğraf yükle</h3>
+      <p class="muted">Not, kitap sayfası, spot bilgi ya da deneme sorusu. Sorular yalnızca fotoğraftaki bilgiden üretilir.</p>
+      <label class="drop" for="file">
+        <b>📷 Fotoğraf çek / seç</b>
+        <span class="muted">En fazla 4 fotoğraf aynı konu için</span>
+      </label>
+      <input id="file" type="file" accept="image/*" multiple style="display:none" onchange="pick(this.files)">
+      <div class="thumbs" id="thumbs"></div>
+      <label class="lbl">İsteğe bağlı not (ör. "sadece kırmızı kutuyu sor", "cevap C")</label>
+      <input id="extra" placeholder="Not…">
+      <div style="margin-top:12px"><button id="btn-ingest" onclick="ingest()" disabled>Soruları çıkar</button></div>
+    </div>
+    <div id="preview"></div>
+  </section>
+
+  <!-- KÜTÜPHANE -->
+  <section id="v-kutup" class="view">
+    <div class="card">
+      <h3>Derslere göre</h3>
+      <div id="by-ders" style="margin-top:8px"></div>
+    </div>
+    <div id="notes"></div>
+  </section>
+</main>
+
+<nav class="tabs">
+  <button class="on" data-v="calis"><span class="ic">🧠</span>Çalış</button>
+  <button data-v="ekle"><span class="ic">📷</span>Ekle</button>
+  <button data-v="kutup"><span class="ic">📚</span>Kütüphane</button>
+</nav>
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const L = 'ABCDE';
+let DB = { cards: [], notes: [] };
+let PASS = '';
+try { PASS = localStorage.getItem('tus_pass') || ''; } catch {}
+
+function toast(m, ms = 2500) { const t = $('#toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(t._h); t._h = setTimeout(() => t.style.display = 'none', ms); }
+
+async function api(path, body) {
+  const r = await fetch(path, {
+    method: body ? 'POST' : 'GET',
+    headers: { 'Content-Type': 'application/json', 'x-app-password': PASS },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  if (r.status === 401) {
+    PASS = prompt('TUS Spot şifresi:') || '';
+    try { localStorage.setItem('tus_pass', PASS); } catch {}
+    return api(path, body);
+  }
+  const j = await r.json().catch(() => ({ error: 'Sunucu yanıtı okunamadı' }));
+  if (!r.ok) throw new Error(j.error || r.status);
+  return j;
+}
+
+// ---------- sekmeler
+document.querySelectorAll('nav.tabs button').forEach((b) => b.onclick = () => {
+  document.querySelectorAll('nav.tabs button').forEach((x) => x.classList.toggle('on', x === b));
+  document.querySelectorAll('.view').forEach((v) => v.classList.toggle('on', v.id === 'v-' + b.dataset.v));
+  if (b.dataset.v === 'kutup') renderLibrary();
+  window.scrollTo(0, 0);
+});
+
+// ---------- veri
+async function load() {
+  try { DB = await api('/api/cards'); } catch (e) { toast(e.message, 5000); }
+  renderStats();
+}
+function renderStats() {
+  const now = Date.now();
+  const valid = DB.cards.filter(usable);
+  $('#s-due').textContent = valid.filter((c) => c.due <= now).length;
+  $('#s-total').textContent = DB.cards.length;
+  const seen = DB.cards.reduce((a, c) => a + c.seen, 0), right = DB.cards.reduce((a, c) => a + c.right, 0);
+  $('#s-rate').textContent = seen ? Math.round(100 * right / seen) + '%' : '–';
+  const dersler = [...new Set(DB.cards.map((c) => c.ders))].sort();
+  const sel = $('#f-ders'), cur = sel.value;
+  sel.innerHTML = '<option value="">Tüm dersler</option>' + dersler.map((d) => `<option ${d === cur ? 'selected' : ''}>${esc(d)}</option>`).join('');
+}
+const usable = (c) => c.tip === 'kart' || (Array.isArray(c.secenekler) && c.secenekler.length);
+
+// ---------- fotoğraf
+let IMGS = [];
+async function pick(files) {
+  const list = [...files].slice(0, 4 - IMGS.length);
+  for (const f of list) IMGS.push(await shrink(f));
+  $('#thumbs').innerHTML = IMGS.map((i, k) => `<img src="data:${i.mime};base64,${i.data}" onclick="IMGS.splice(${k},1);pick([])">`).join('');
+  $('#btn-ingest').disabled = !IMGS.length;
+  $('#file').value = '';
+}
+function shrink(file) {
+  return new Promise((ok, no) => {
+    const img = new Image();
+    img.onload = () => {
+      const max = 1800, s = Math.min(1, max / Math.max(img.width, img.height));
+      const c = document.createElement('canvas');
+      c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      ok({ mime: 'image/jpeg', data: c.toDataURL('image/jpeg', 0.82).split(',')[1] });
+      URL.revokeObjectURL(img.src);
+    };
+    img.onerror = no;
+    img.src = URL.createObjectURL(file);
+  });
+}
+
+let DRAFT = null;
+async function ingest() {
+  const b = $('#btn-ingest');
+  b.disabled = true; b.innerHTML = '<span class="spin"></span>Okunuyor, sorular hazırlanıyor…';
+  try {
+    DRAFT = await api('/api/ingest', { images: IMGS, note: $('#extra').value.trim() });
+    DRAFT.sorular = (DRAFT.sorular || []).filter((s) => s && (s.tip === 'kart' ? s.on && s.arka : s.soru));
+    renderPreview();
+  } catch (e) { toast('Hata: ' + e.message, 6000); }
+  b.disabled = false; b.textContent = 'Soruları çıkar';
+}
+function renderPreview() {
+  const d = DRAFT;
+  $('#preview').innerHTML = `
+    <div class="card">
+      <h3>Kontrol et ve kaydet</h3>
+      <p class="muted">Yanlış okunan ya da istemediğin soruyu ✕ ile çıkar.</p>
+      <div class="row"><div><label class="lbl">Ders</label><input id="d-ders" value="${esc(d.ders)}"></div>
+      <div><label class="lbl">Konu</label><input id="d-konu" value="${esc(d.konu)}"></div></div>
+      <label class="lbl">Not (fotoğraftan)</label>
+      <textarea id="d-not" rows="5">${esc(d.not)}</textarea>
+      ${d.sorular.map((s, i) => `
+        <div class="prev">
+          <button class="small ghost x" onclick="DRAFT.sorular.splice(${i},1);renderPreview()">✕</button>
+          <span class="tag">${s.tip === 'kart' ? 'Kart' : 'Test'}</span>
+          ${s.tip === 'kart'
+            ? `<div style="margin-top:6px"><b>${esc(s.on)}</b><br>→ ${esc(s.arka)}</div>`
+            : `<div style="margin-top:6px"><b>${esc(s.soru)}</b>${(s.secenekler || []).map((o, k) => `<div>${L[k]}) ${esc(o)} ${k === s.dogru ? '✅' : ''}</div>`).join('')}
+               ${s.dogru == null ? '<div class="muted">Cevap fotoğrafta yok; soru gelince sen işaretleyeceksin.</div>' : ''}</div>`}
+        </div>`).join('')}
+      <div style="margin-top:12px"><button onclick="saveDraft()" ${d.sorular.length ? '' : 'disabled'}>${d.sorular.length} soruyu kaydet</button></div>
+    </div>`;
+}
+async function saveDraft() {
+  try {
+    const r = await api('/api/cards', { action: 'save', ders: $('#d-ders').value, konu: $('#d-konu').value, not: $('#d-not').value, sorular: DRAFT.sorular });
+    toast(`${r.added} soru eklendi 🎉`);
+    DRAFT = null; IMGS = []; $('#preview').innerHTML = ''; $('#thumbs').innerHTML = ''; $('#extra').value = '';
+    $('#btn-ingest').disabled = true;
+    await load();
+  } catch (e) { toast('Kaydedilemedi: ' + e.message, 6000); }
+}
+
+// ---------- test
+let Q = [], qi = 0, score = 0;
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function startQuiz() {
+  const ders = $('#f-ders').value, mod = $('#f-mod').value, n = +$('#f-n').value, now = Date.now();
+  let pool = DB.cards.filter(usable).filter((c) => !ders || c.ders === ders);
+  if (mod === 'due') pool = pool.filter((c) => c.due <= now).sort((a, b) => a.box - b.box || a.due - b.due);
+  if (mod === 'wrong') pool = pool.filter((c) => (c.wrong || 0) > 0).sort((a, b) => a.box - b.box);
+  if (mod === 'new') pool = pool.filter((c) => !c.seen);
+  if (mod === 'all') shuffle(pool);
+  if (mod !== 'all') { pool = pool.slice(0, Math.max(n, 0)); shuffle(pool); }
+  Q = pool.slice(0, n); qi = 0; score = 0;
+  if (!Q.length) return toast(mod === 'due' ? 'Şu an sırası gelen soru yok 👏' : 'Bu seçimde soru yok');
+  $('#quiz-setup').style.display = 'none'; $('#quiz').style.display = 'block';
+  showQ();
+}
+function endQuiz() {
+  $('#quiz').innerHTML = `<div class="card" style="text-align:center">
+    <h2>${score} / ${Q.length}</h2>
+    <p class="muted">${score / Q.length >= .8 ? 'Harika gidiyorsun!' : 'Yanlışlar yakında tekrar karşına çıkacak.'}</p>
+    <button onclick="backSetup()">Tamam</button></div>`;
+}
+function backSetup() { $('#quiz').style.display = 'none'; $('#quiz-setup').style.display = 'block'; renderStats(); }
+function head() {
+  const c = Q[qi];
+  return `<div class="progress"><i style="width:${100 * qi / Q.length}%"></i></div>
+    <div class="row" style="align-items:center"><div class="muted">${qi + 1} / ${Q.length}</div>
+    <div style="text-align:right"><button class="small ghost" onclick="backSetup()">Bitir</button></div></div>
+    <div style="margin-top:8px"><span class="tag">${esc(c.ders)}</span><span class="tag">${esc(c.konu)}</span></div>`;
+}
+function showQ() {
+  if (qi >= Q.length) return endQuiz();
+  const c = Q[qi];
+  if (c.tip === 'kart') {
+    $('#quiz').innerHTML = `<div class="card">${head()}
+      <div class="flip q">${esc(c.on)}</div>
+      <div id="ans"><button onclick="reveal()">Cevabı göster</button></div></div>`;
+    return;
+  }
+  c._order = shuffle(c.secenekler.map((_, k) => k));
+  $('#quiz').innerHTML = `<div class="card">${head()}
+    <div class="q">${esc(c.soru)}</div>
+    ${c.dogru == null ? '<p class="muted">Bu sorunun cevabı fotoğrafta yoktu: doğru şıkkı işaretle, kaydedeyim.</p>' : ''}
+    <div id="opts">${c._order.map((k, p) => `<button class="opt" data-k="${k}" onclick="answer(${k})"><span class="l">${L[p]}</span>${esc(c.secenekler[k])}</button>`).join('')}</div>
+    <div id="after"></div></div>`;
+}
+function reveal() {
+  const c = Q[qi];
+  $('#ans').innerHTML = `<div class="expl" style="text-align:center;font-size:17px">${esc(c.arka)}</div>
+    ${c.kaynak ? `<div class="src">${esc(c.kaynak)}</div>` : ''}
+    <div class="row" style="margin-top:12px"><button class="ghost" onclick="grade(false)">Bilemedim</button><button onclick="grade(true)">Bildim</button></div>`;
+}
+async function answer(k) {
+  const c = Q[qi];
+  document.querySelectorAll('#opts .opt').forEach((b) => b.disabled = true);
+  if (c.dogru == null) {
+    c.dogru = k;
+    api('/api/cards', { action: 'update', id: c.id, patch: { dogru: k } }).catch(() => {});
+    document.querySelector(`.opt[data-k="${k}"]`).classList.add('ok');
+    $('#after').innerHTML = `<div class="expl">Cevap kaydedildi. Bu soru artık puanlanacak.</div><div style="margin-top:12px"><button onclick="qi++;showQ()">Sonraki</button></div>`;
+    return;
+  }
+  const ok = k === c.dogru;
+  document.querySelector(`.opt[data-k="${c.dogru}"]`).classList.add('ok');
+  if (!ok) document.querySelector(`.opt[data-k="${k}"]`).classList.add('bad');
+  $('#after').innerHTML = `${c.aciklama ? `<div class="expl">${esc(c.aciklama)}</div>` : ''}
+    ${c.kaynak ? `<div class="src">${esc(c.kaynak)}</div>` : ''}
+    <div style="margin-top:12px"><button onclick="grade(${ok})">Sonraki</button></div>`;
+}
+async function grade(ok) {
+  const c = Q[qi];
+  if (ok) score++;
+  try {
+    const upd = await api('/api/cards', { action: 'review', id: c.id, correct: ok });
+    const i = DB.cards.findIndex((x) => x.id === c.id); if (i >= 0) DB.cards[i] = upd;
+  } catch (e) { toast('Kaydedilemedi: ' + e.message); }
+  qi++; showQ();
+}
+
+// ---------- kütüphane
+function renderLibrary() {
+  const by = {};
+  for (const c of DB.cards) { by[c.ders] ??= { n: 0, seen: 0, right: 0 }; by[c.ders].n++; by[c.ders].seen += c.seen; by[c.ders].right += c.right; }
+  $('#by-ders').innerHTML = Object.keys(by).sort().map((d) => `<div class="ders-row"><span>${esc(d)}</span><span class="muted">${by[d].n} soru · ${by[d].seen ? Math.round(100 * by[d].right / by[d].seen) + '%' : '–'}</span></div>`).join('') || '<p class="muted">Henüz bir şey yüklenmedi. “Ekle” sekmesinden ilk fotoğrafı yükle.</p>';
+  const notes = [...DB.notes].sort((a, b) => b.created - a.created);
+  $('#notes').innerHTML = notes.map((n) => {
+    const cs = DB.cards.filter((c) => c.noteId === n.id);
+    return `<div class="card"><details><summary>${esc(n.konu || 'Not')} <span class="tag">${esc(n.ders)}</span> <span class="muted">${cs.length} soru</span></summary>
+      <div class="note" style="margin-top:10px">${esc(n.not)}</div>
+      <div class="muted" style="margin-top:8px">${new Date(n.created).toLocaleDateString('tr-TR')}</div>
+      <div style="margin-top:10px"><button class="small ghost" onclick="delNote('${n.id}')">Bu notu ve sorularını sil</button></div></details></div>`;
+  }).join('');
+}
+async function delNote(id) {
+  if (!confirm('Bu not ve sorularının hepsi silinsin mi?')) return;
+  try { await api('/api/cards', { action: 'deleteNote', id }); await load(); renderLibrary(); toast('Silindi'); } catch (e) { toast(e.message); }
+}
+
+load();
+</script>
+</body>
+</html>
