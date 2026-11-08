@@ -6,7 +6,8 @@ const KV_TOKEN = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST
 export function checkAuth(req, res) {
   const pass = process.env.APP_PASSWORD;
   if (!pass) return true; // şifre tanımlı değilse açık
-  if (req.headers['x-app-password'] === pass) return true;
+  const norm = (x) => String(x || '').trim().toLowerCase();
+  if (norm(req.headers['x-app-password']) === norm(pass)) return true;
   res.status(401).json({ error: 'Şifre hatalı' });
   return false;
 }

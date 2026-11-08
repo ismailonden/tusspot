@@ -117,7 +117,7 @@ details summary{cursor:pointer;font-weight:600}
       <input id="file" type="file" accept="image/*" multiple style="display:none" onchange="pick(this.files)">
       <div class="thumbs" id="thumbs"></div>
       <label class="lbl">İsteğe bağlı not (ör. "sadece kırmızı kutuyu sor", "cevap C")</label>
-      <input id="extra" placeholder="Not…">
+      <input id="extra" placeholder="Not…" autocapitalize="off">
       <div style="margin-top:12px"><button id="btn-ingest" onclick="ingest()" disabled>Soruları çıkar</button></div>
     </div>
     <div id="preview"></div>
@@ -157,7 +157,9 @@ async function api(path, body) {
     body: body ? JSON.stringify(body) : undefined,
   });
   if (r.status === 401) {
-    PASS = prompt('TUS Spot şifresi:') || '';
+    const again = !!PASS;
+    PASS = (prompt(again ? 'Şifre hatalı, tekrar dene:' : 'TUS Spot şifresi:') || '').trim();
+    if (!PASS) throw new Error('Şifre girilmedi');
     try { localStorage.setItem('tus_pass', PASS); } catch {}
     return api(path, body);
   }
