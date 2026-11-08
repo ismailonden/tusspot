@@ -469,24 +469,102 @@ function warp(src, quad, maxSide) {
 // 2) TARA → METİN (dijitalleştir, ne olduğunu sor, kaydet)
 // =====================================================================
 let SCAN = null;
+
+// ---------- telefonda metin okuma (Tesseract, ücretsiz)
+const TESS_URL = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
+let TESS = null;
+function loadScript(src) {
+  return new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => no(new Error('Okuma programı indirilemedi, internet bağlantısını kontrol et')); document.head.appendChild(s); });
+}
+let OCR_PROGRESS = () => {};
+async function tessWorker() {
+  if (TESS) return TESS;
+  if (!window.Tesseract) await loadScript(TESS_URL);
+  TESS = await Tesseract.createWorker('tur', 1, {
+    logger: (m) => OCR_PROGRESS(m),
+  });
+  return TESS;
+}
+async function ocrLocal(onStep) {
+  const w = await tessWorker();
+  const out = [];
+  for (let i = 0; i < IMGS.length; i++) {
+    onStep(i);
+    const { data } = await w.recognize(`data:${IMGS[i].mime};base64,${IMGS[i].data}`);
+    out.push(data.text);
+  }
+  return out.join('\n');
+}
+
+// Okunan metni temizle; A) … E) şıkları varsa deneme sorusu olarak ayır
+function parseText(raw, note) {
+  let lines = raw.replace(/\r/g, '').split('\n').map((l) => l.replace(/[ \t]+/g, ' ').trim());
+  lines = lines.filter((l, i) => l || (lines[i - 1] && lines[i - 1] !== ''));   // art arda boş satırları teke indir
+  const metin = lines.join('\n').trim();
+  const optRe = /^\(?([A-Ea-e])\s*[\)\.\-:]\s*(.*)$/;
+  const opts = [], stem = [];
+  let cur = -1;
+  for (const l of lines) {
+    const m = l.match(optRe);
+    const k = m ? 'ABCDE'.indexOf(m[1].toUpperCase()) : -1;
+    if (m && k === opts.length) { opts.push(m[2]); cur = k; continue; }   // sırayla gelen A, B, C…
+    if (cur >= 0) { if (l) opts[cur] += ' ' + l; } else stem.push(l);
+  }
+  let dogru = null;
+  const nm = (note || '').match(/(?:cevap|doğru|dogru)?\s*[:\-]?\s*\b([A-Ea-e])\b/i);
+  if (nm) dogru = 'ABCDE'.indexOf(nm[1].toUpperCase());
+  if (opts.length >= 4) {
+    const soru = stem.join(' ').replace(/^\s*\d{1,3}\s*[\.\)]\s*/, '').replace(/\s+/g, ' ').trim();   // baştaki soru numarası
+    while (opts.length < 5) opts.push('');
+    return { tur: 'soru', metin, soru: { soru, secenekler: opts.map((o) => o.trim()), dogru } };
+  }
+  return { tur: 'bilgi', metin, soru: { soru: '', secenekler: ['', '', '', '', ''], dogru: null } };
+}
+
+function startScan(r) {
+  SCAN = {
+    tur: r.tur === 'soru' ? 'soru' : 'bilgi',
+    ders: BRANS || r.ders || 'Diğer',   // öğrencinin seçtiği branş esas
+    konu: r.konu || '',
+    metin: r.metin || '',
+    soru: r.soru && r.soru.soru ? r.soru : { soru: '', secenekler: ['', '', '', '', ''], dogru: null },
+    imgs: IMGS.slice(),               // yapay zekayla tekrar okumak için
+    note: $('#extra').value.trim(),
+  };
+  while (SCAN.soru.secenekler.length < 5) SCAN.soru.secenekler.push('');
+  renderScan();
+  setStep(2);
+  $('#step2').scrollIntoView({ behavior: 'smooth' });
+}
+
 async function scan() {
   const b = $('#btn-scan');
-  busy(b, 'Metin okunuyor… (30-60 sn sürebilir)');
+  busy(b, 'Okuma programı hazırlanıyor…');
+  const set = (t) => { b.innerHTML = `<span class="spin"></span>${t}`; };
+  let page = 0;
+  OCR_PROGRESS = (m) => {
+    if (m.status === 'recognizing text') set(`Telefonda okunuyor${IMGS.length > 1 ? ` (${page + 1}/${IMGS.length})` : ''}… %${Math.round(m.progress * 100)}`);
+    else if (/loading|initializ/.test(m.status)) set('Türkçe dil dosyası hazırlanıyor (ilk seferde biraz sürer)…');
+  };
   try {
-    const r = await api('/api/ocr', { images: IMGS, note: $('#extra').value.trim(), ders: BRANS });
-    SCAN = {
-      tur: r.tur === 'soru' ? 'soru' : 'bilgi',
-      ders: BRANS || r.ders || 'Diğer',   // öğrencinin seçtiği branş esas
-      konu: r.konu || '',
-      metin: r.metin || '',
-      soru: r.soru && r.soru.soru ? r.soru : { soru: '', secenekler: ['', '', '', '', ''], dogru: null },
-    };
-    while (SCAN.soru.secenekler.length < 5) SCAN.soru.secenekler.push('');
-    renderScan();
-    setStep(2);
-    $('#step2').scrollIntoView({ behavior: 'smooth' });
+    const raw = await ocrLocal((i) => { page = i; });
+    if (raw.replace(/\s/g, '').length < 5) throw new Error('Fotoğrafta okunabilir yazı bulunamadı. Daha yakından ve net çekip tekrar dene.');
+    startScan(parseText(raw, $('#extra').value.trim()));
   } catch (e) { toast('Hata: ' + e.message, 8000); }
   idle(b);
+}
+
+// İsteğe bağlı: aynı fotoğrafları yapay zekayla oku (daha iyi, ama Google yoğunsa takılabilir)
+async function scanAI() {
+  const b = $('#btn-ai');
+  busy(b, 'Yapay zeka okuyor… (30-60 sn)');
+  try {
+    const r = await api('/api/ocr', { images: SCAN.imgs, note: SCAN.note, ders: BRANS });
+    const keep = { imgs: SCAN.imgs, note: SCAN.note };
+    IMGS = keep.imgs;
+    startScan(r);
+    toast('Yapay zekanın okuduğu metin geldi');
+  } catch (e) { toast('Yapay zeka okuyamadı: ' + e.message, 8000); idle(b); }
 }
 function collectScan() {
   if (!SCAN || !$('#sc-metin')) return;
@@ -511,13 +589,13 @@ function renderScan() {
       </div>
       <div class="row">
         <div><label class="lbl">Ders</label><select id="sc-ders">${dersOpts}</select></div>
-        <div><label class="lbl">Konu</label><input id="sc-konu" value="${esc(s.konu)}"></div>
+        <div><label class="lbl">Konu</label><input id="sc-konu" value="${esc(s.konu)}" placeholder="ör. Meme görüntüleme"></div>
       </div>
       ${s.tur === 'soru' ? `
         <label class="lbl">Soru kökü</label>
         <textarea id="sc-soru" rows="3">${esc(q.soru)}</textarea>
         <label class="lbl">Şıklar</label>
-        ${q.secenekler.slice(0, 5).map((o, k) => `<div class="optin"><b>${L[k]})</b><input class="sc-opt" value="${esc(o)}"></div>`).join('')}
+        ${q.secenekler.slice(0, 5).map((o, k) => `<div class="optin"><b>${L[k]})</b><textarea class="sc-opt" rows="${o.length > 30 ? 2 : 1}" style="resize:none">${esc(o)}</textarea></div>`).join('')}
         <label class="lbl">Doğru cevap hangisi?</label>
         <div class="ans">
           ${L.split('').map((l, k) => `<button class="${q.dogru === k ? 'on' : ''}" onclick="setDogru(${k})">${l}</button>`).join('')}
@@ -525,11 +603,12 @@ function renderScan() {
         </div>
         ${q.dogru == null ? '<p class="muted">Bilmiyorsan soru çalışırken gelince işaretlersin.</p>' : ''}
       ` : ''}
-      <label class="lbl">${s.tur === 'soru' ? 'Tam metin (açıklama dahil)' : 'Metin'} · düzeltebilirsin</label>
+      <label class="lbl">${s.tur === 'soru' ? 'Tam metin (açıklama dahil)' : 'Metin'} · okuma hatalarını düzeltebilirsin</label>
       <textarea id="sc-metin" rows="${Math.min(16, Math.max(6, s.metin.split('\n').length + 1))}">${esc(s.metin)}</textarea>
       <div class="btnrow">
         <button id="btn-save-gen" onclick="saveScan(true)">Kaydet ve kart/soru üret</button>
         <button id="btn-save" class="ghost" onclick="saveScan(false)">Sadece metni kaydet</button>
+        <button id="btn-ai" class="ghost" onclick="scanAI()">🤖 Yapay zekayla tekrar oku</button>
         <button class="ghost" onclick="SCAN=null;$('#step2').innerHTML='';setStep(1)">← Fotoğrafa dön</button>
       </div>
     </div>`;
@@ -541,7 +620,8 @@ async function saveScan(gen) {
   const b = $(gen ? '#btn-save-gen' : '#btn-save');
   busy(b, 'Kaydediliyor…');
   try {
-    const r = await api('/api/cards', { action: 'saveNote', ...SCAN });
+    const { imgs, note, ...data } = SCAN;   // fotoğraflar sunucuya gitmesin
+    const r = await api('/api/cards', { action: 'saveNote', ...data });
     toast(SCAN.tur === 'soru' ? 'Metin ve soru kaydedildi' : 'Metin kaydedildi');
     SCAN = null; IMGS = []; renderThumbs(); $('#extra').value = ''; $('#step2').innerHTML = '';
     await load();
