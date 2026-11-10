@@ -1,1 +1,1 @@
-{ "functions": { "api/ocr.js": { "maxDuration": 300 }, "api/generate.js": { "maxDuration": 300 } } }
+{ "functions": { "api/ocr.js": { "maxDuration": 60 }, "api/generate.js": { "maxDuration": 60 }, "api/cards.js": { "maxDuration": 10 } } }

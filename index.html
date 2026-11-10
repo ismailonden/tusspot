@@ -90,6 +90,13 @@ details summary{cursor:pointer;font-weight:600}
 .req{color:var(--bad)}
 .btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 
+/* hareketsizlik sorusu ve uyku modu */
+.sheet{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(43,26,20,.45)}
+.sheet[hidden]{display:none}
+.sheet .box{background:var(--card);border-radius:22px;padding:22px;max-width:380px;width:100%;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.25)}
+.sheet .big{font-size:44px;line-height:1.2}
+.sheet.sleep{background:var(--bg)}
+
 /* kırpma ekranı */
 .crop{position:fixed;inset:0;background:#141010;z-index:20;display:flex;flex-direction:column;touch-action:none;user-select:none;-webkit-user-select:none}
 .crop[hidden]{display:none}
@@ -202,6 +209,22 @@ details summary{cursor:pointer;font-weight:600}
     <button onclick="cropDone(true)">Kırp ✓</button>
   </div>
 </div>
+<div class="sheet" id="ask" hidden>
+  <div class="box">
+    <div class="big">😊</div>
+    <h3 style="margin:6px 0 4px">Hâlâ burada mısın?</h3>
+    <p class="muted" style="margin:0 0 16px">Mutlu musun, devam mı? Cevap gelmezse uygulama birazdan uyku moduna geçecek.</p>
+    <div class="btnrow"><button onclick="answerAsk(true)">Devam 👍</button><button class="ghost" onclick="answerAsk(false)">Ara ver 💤</button></div>
+  </div>
+</div>
+<div class="sheet sleep" id="sleep" hidden onclick="wake()">
+  <div class="box">
+    <div class="big">💤</div>
+    <h3 style="margin:6px 0 4px">Uyku modu</h3>
+    <p class="muted" style="margin:0 0 16px">Uygulama dinleniyor; sunucuya hiç bağlanmıyor. Kaldığın yer kayıtlı.</p>
+    <button>Uyandır</button>
+  </div>
+</div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -214,10 +237,12 @@ let PASS = '';
 try { PASS = localStorage.getItem('tus_pass') || ''; } catch {}
 
 function toast(m, ms = 2500) { const t = $('#toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(t._h); t._h = setTimeout(() => t.style.display = 'none', ms); }
-function busy(btn, text) { btn._t = btn.innerHTML; btn.disabled = true; btn.innerHTML = `<span class="spin"></span>${text}`; }
-function idle(btn) { btn.disabled = false; btn.innerHTML = btn._t; }
+let WORKING = 0;
+function busy(btn, text) { WORKING++; btn._t = btn.innerHTML; btn.disabled = true; btn.innerHTML = `<span class="spin"></span>${text}`; }
+function idle(btn) { WORKING = Math.max(0, WORKING - 1); btn.disabled = false; btn.innerHTML = btn._t; }
 
 async function api(path, body) {
+  if (SLEEPING) throw new Error('Uyku modunda: önce uyandır');
   const r = await fetch(path, {
     method: body ? 'POST' : 'GET',
     headers: { 'Content-Type': 'application/json', 'x-app-password': PASS },
@@ -787,6 +812,38 @@ async function delNote(id) {
   if (!confirm('Bu metin ve ondan üretilen kartların hepsi silinsin mi?')) return;
   try { await api('/api/cards', { action: 'deleteNote', id }); await load(); renderLibrary(); toast('Silindi'); } catch (e) { toast(e.message); }
 }
+
+// ---------- hareketsizlik: sor, cevap yoksa uyku moduna geç
+const ASK_AFTER = 10 * 60 * 1000;   // 10 dk dokunulmazsa sor
+const SLEEP_AFTER = 2 * 60 * 1000;  // soruya 2 dk cevap gelmezse uyu
+let SLEEPING = false, lastActive = Date.now(), askedAt = 0;
+['pointerdown', 'keydown', 'scroll', 'touchstart'].forEach((ev) => addEventListener(ev, () => { if (!askedAt && !SLEEPING) lastActive = Date.now(); }, { passive: true }));
+function answerAsk(goOn) {
+  $('#ask').hidden = true; askedAt = 0; lastActive = Date.now();
+  if (goOn) toast('Harika, devam 💪'); else goSleep();
+}
+async function goSleep() {
+  SLEEPING = true; askedAt = 0;
+  $('#ask').hidden = true; $('#sleep').hidden = false;
+  if (!$('#crop').hidden) cropDone(false);
+  if (TESS) { try { await TESS.terminate(); } catch {} TESS = null; }   // telefondaki okuma programını kapat
+}
+function wake() {
+  if (!SLEEPING) return;
+  SLEEPING = false; lastActive = Date.now();
+  $('#sleep').hidden = true;
+  load();
+}
+function idleTick() {
+  if (SLEEPING) return;
+  const now = Date.now();
+  if (askedAt) { if (now - askedAt > SLEEP_AFTER) goSleep(); return; }
+  if (WORKING || !$('#crop').hidden) { lastActive = now; return; }   // iş sürerken sorma
+  if (now - lastActive > ASK_AFTER) { askedAt = now; $('#ask').hidden = false; }
+}
+setInterval(idleTick, 15000);
+// sekme arka plana gidince sayaç yine işler; dönüldüğünde uzun süre geçtiyse doğrudan uyku
+document.addEventListener('visibilitychange', () => { if (!document.hidden) idleTick(); });
 
 renderBrans();
 load();

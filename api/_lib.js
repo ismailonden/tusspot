@@ -126,7 +126,7 @@ export async function ai(parts) {
 // Claude Haiku 5.5: ucuz ve hızlı; metin okuma için düşük effort yeterli
 let anthropic = null;
 async function claude(parts) {
-  anthropic ??= new Anthropic({ timeout: 120 * 1000, maxRetries: 2 });
+  anthropic ??= new Anthropic({ timeout: 45 * 1000, maxRetries: 1 });   // kısa tut: sunucu süresi = kullanım
   const msg = await anthropic.messages.create({
     model: process.env.ANTHROPIC_MODEL || 'claude-haiku-5-5',
     max_tokens: 16000,
@@ -156,7 +156,7 @@ async function gemini(parts) {
       const generationConfig = { responseMimeType: 'application/json', temperature: 0.2 };
       if (thinking) generationConfig.thinkingConfig = { thinkingLevel: 'low' };
       const ctrl = new AbortController();
-      const timer = setTimeout(() => ctrl.abort(), 110000);
+      const timer = setTimeout(() => ctrl.abort(), 25000);   // yanıt gelmiyorsa beklemeden vazgeç
       const t = Date.now();
       try {
         const res = await fetch(
@@ -184,7 +184,7 @@ async function gemini(parts) {
       let res;
       for (let i = 0; i < 2; i++) {
         res = await call(m); tried.push(`${m}:${res.status}`);
-        if (!busy(res.status) || res.status === 504 || Date.now() - t0 > 150000) break;
+        if (!busy(res.status) || res.status === 504 || Date.now() - t0 > 30000) break;
         if (i < 1) await sleep(1500);
       }
       return res;
@@ -197,13 +197,13 @@ async function gemini(parts) {
       r = await attempt(m);
       if (r.ok) { CACHED_MODEL = m; break; }
       if (r.status !== 404 && !busy(r.status)) break;          // anahtar / istek hatası: başka model denemenin anlamı yok
-      if (!queue.length && !discovered) {                      // bu anahtarda açık başka flash modelleri
+      if (!queue.length && !discovered && r.status === 404) {   // yalnızca model kaldırılmışsa başka model ara                      // bu anahtarda açık başka flash modelleri
         discovered = true;
         const tl = tried.map((x) => x.split(':')[0]);
         for (const x of await listModels(key)) if (!tl.includes(x)) queue.push(x);
-        queue.splice(2);                                      // en fazla 2 ek model
+        queue.splice(1);                                      // en fazla 1 ek model
       }
-      if (Date.now() - t0 > 170000) break;
+      if (Date.now() - t0 > 30000) break;                       // toplam ~55 sn'yi geçme
     }
     if (!r.ok) {
       const t = await r.text();
